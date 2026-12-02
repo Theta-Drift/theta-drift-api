@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.article
+package io.github.luchiancode.theta_drift_api.db.entities
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -19,8 +19,8 @@ enum class ArticleProcessingStatus {
 @Entity
 @Table(name = "article")
 class Article(
-    @Column(nullable = false, unique = true)
-    val guid: String,
+    @Column(name = "external_id", nullable = false, unique = true)
+    val externalId: Long,
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var status: ArticleProcessingStatus,

@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.article
+package io.github.luchiancode.theta_drift_api.eulerpool.client
 
 import io.github.luchiancode.eulerpool.grpc.ArticleServiceGrpc
 import io.github.luchiancode.eulerpool.grpc.LatestArticlesRequest

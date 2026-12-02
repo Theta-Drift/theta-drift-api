@@ -1,5 +1,9 @@
-package io.github.luchiancode.theta_drift_api.article
+package io.github.luchiancode.theta_drift_api.service.article
 
+import io.github.luchiancode.theta_drift_api.db.entities.Article
+import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus
+import io.github.luchiancode.theta_drift_api.db.repositories.ArticleRepository
+import io.github.luchiancode.theta_drift_api.eulerpool.client.ArticleClient
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataAccessException
 import org.springframework.scheduling.annotation.Scheduled
@@ -15,7 +19,7 @@ class ArticleIngestionScheduler(
     @Scheduled(fixedDelayString = "\${articles.poll-interval-ms:60000}", initialDelayString = "\${articles.poll-initial-delay-ms:10000}")
     fun pollLatestArticles() {
         val articles = try {
-            articleClient.getLatestArticles(5).articlesList
+            articleClient.getLatestArticles(20).articlesList
         } catch (e: Exception) {
             logger.warn("Unable to fetch latest articles from eulerpool-adapter")
             return
@@ -23,15 +27,15 @@ class ArticleIngestionScheduler(
 
         for (article in articles) {
             val alreadySeen = try {
-                articleRepository.existsByGuid(article.guid)
+                articleRepository.existsByExternalId(article.id)
             } catch (_: DataAccessException) {
-                logger.warn("Unable to check article {}", article.guid)
+                logger.warn("Unable to check article {}", article.id)
                 true
             }
             if (alreadySeen) continue
 
             val entity = Article(
-                guid = article.guid,
+                externalId = article.id,
                 status = ArticleProcessingStatus.IN_PROGRESS,
             )
 
@@ -41,7 +45,7 @@ class ArticleIngestionScheduler(
                 articleRepository.save(entity)
 
             } catch (_: DataAccessException) {
-                logger.warn("Unable to save article {}", article.guid)
+                logger.warn("Unable to save article {}", article.id)
             }
         }
     }

@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "optional:file:.env[.properties]"
   application:
     name: theta-drift-api
   datasource:
@@ -10,3 +12,8 @@ spring:
       channel:
         article:
           target: 127.0.0.1:9090
+        instrument:
+          target: 127.0.0.1:9090
+server:
+  address: 127.0.0.1
+  port: 5002
