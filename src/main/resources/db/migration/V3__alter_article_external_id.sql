@@ -1,4 +1,0 @@
-TRUNCATE TABLE article;
-
-ALTER TABLE article DROP COLUMN IF EXISTS guid;
-ALTER TABLE article ADD COLUMN external_id bigint NOT NULL UNIQUE;

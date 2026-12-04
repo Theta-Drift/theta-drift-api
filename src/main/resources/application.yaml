@@ -7,13 +7,51 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:3061/theta_drift_api}
     username: ${SPRING_DATASOURCE_USERNAME:theta_drift_api}
     password: ${SPRING_DATASOURCE_PASSWORD:}
-  grpc:
-    client:
-      channel:
-        article:
-          target: 127.0.0.1:9090
-        instrument:
-          target: 127.0.0.1:9090
+  data:
+    web:
+      pageable:
+        serialization-mode: via-dto
+  http:
+    clients:
+      connect-timeout: 5s
+      read-timeout: 2m
+      redirects: dont-follow
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    deserialization:
+      use-big-decimal-for-floats: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  ai:
+    mcp:
+      server:
+        name: theta-drift-api
+        protocol: STREAMABLE
+
 server:
   address: 127.0.0.1
   port: 5002
+
+eulerpool:
+  base-url: https://api.eulerpool.com/api/1
+  api-key: ${EULERPOOL_API_KEY:} 
+
+embedding:
+  base-url: ${EMBEDDING_BASE_URL:}
+  api-key: ${EMBEDDING_API_KEY:}
+  model: ${EMBEDDING_MODEL:}
+
+decision:
+  base-url: ${DECISION_BASE_URL:}
+  api-key: ${DECISION_API_KEY:}
+  model: ${DECISION_MODEL:}
+
+fin-analysis-agent:
+  base-url: ${FIN_ANALYSIS_AGENT_BASE_URL:}
+
+articles:
+  polling-enabled: ${POLLING_ENABLED:}

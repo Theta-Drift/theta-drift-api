@@ -14,5 +14,6 @@ class ApiSecurity {
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain = http
         .authorizeHttpRequests { it.anyRequest().permitAll() }
         .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+        .csrf { it.ignoringRequestMatchers("/mcp") }
         .build()
 }
