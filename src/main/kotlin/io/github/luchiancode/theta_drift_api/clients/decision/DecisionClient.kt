@@ -42,11 +42,11 @@ class DecisionClient(
 
             val answer = response?.answers["relevant"] ?: return emptyList()
 
-            logger.info("Decision: choice={},  probabilities={}", answer.choice,  answer.probabilities)
-
             if (answer.choice == "none") return emptyList()
 
-            batch.filter { (answer.probabilities[it.name] ?: 0.0) >= 0.25 }
+            //logger.info("Selected: {}", answer.probabilities.filterValues { it > (answer.probabilities["none"] ?: 0.0) })
+
+            batch.filter { (answer.probabilities[it.name] ?: 0.0) >= (answer.probabilities["none"] ?: 0.0) }
         }
     }
 }
