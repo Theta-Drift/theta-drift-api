@@ -1,9 +1,9 @@
 package io.github.luchiancode.theta_drift_api.clients.embedding
 
+import io.github.luchiancode.theta_drift_api.clients.dtos.EmbeddingResponseDto
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
-import tools.jackson.databind.JsonNode
 
 @Component
 class EmbeddingClient(
@@ -21,15 +21,13 @@ class EmbeddingClient(
             .uri("/embeddings")
             .body(mapOf("model" to model, "input" to text))
             .retrieve()
-            .body(JsonNode::class.java)
+            .body(EmbeddingResponseDto::class.java)
 
-        val vector = response?.path("data")?.path(0)?.path("embedding")
-
-        if (vector == null || !vector.isArray || vector.size() == 0) {
+        val vector = response?.data?.firstOrNull()?.embedding
+        if (vector.isNullOrEmpty()) {
             throw IllegalStateException("Embedding endpoint returned no embedding vector.")
         }
 
-        return FloatArray(vector.size()) { index -> vector[index].floatValue() }
+        return vector.toFloatArray()
     }
 }
-

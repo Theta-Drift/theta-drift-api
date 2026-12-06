@@ -25,13 +25,14 @@ class InstrumentService(
 
         val fetchedPage = eulerpoolFundamentalsService.getInstruments(assetClass, page, size) ?: return null
         val instruments = fetchedPage.map { it.toEntity() }
+
         if (instruments.content.isNotEmpty()) {
             instrumentRepository.upsertAll(instruments.content.distinctBy { it.identifier })
         }
         return instruments
     }
 
-    fun seedInstruments(limit: Int): String {
+    fun seedInstruments(limit: Int): Map<String, String> {
         var seeded = 0
         var page = 0
 
@@ -53,7 +54,7 @@ class InstrumentService(
             page++
         }
 
-        return "Seeded $seeded instruments"
+        return mapOf("message" to "Seeded $seeded instruments")
     }
 
 }

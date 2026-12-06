@@ -26,9 +26,12 @@ class ArticleService(
                 existing
             } else {
                 val entity = epArticle.toEntity()
-                entity.embedding = runCatching { embedArticle(entity) }
-                    .onFailure { logger.warn("Unable to embed article {}: {}", entity.guid, it.message) }
-                    .getOrNull()
+                entity.embedding = try {
+                    embedArticle(entity)
+                } catch (e: Exception) {
+                    logger.warn("{} (guid={})", e.message, entity.guid)
+                    null
+                }
                 articleRepository.save(entity)
             }
         }
@@ -45,11 +48,6 @@ class ArticleService(
     fun getArticlesForTicker(symbol: String) = eulerpoolArticleService.getArticlesForTicker(symbol)
 
     private fun embedArticle(article: Article): FloatArray {
-        val text = listOf(article.title, article.description)
-            .map(String::trim)
-            .filter(String::isNotEmpty)
-            .joinToString("\n\n")
-            
-        return embeddingClient.embed(text)
+        return embeddingClient.embed(listOf(article.title, article.description).joinToString("\n\n"))
     }
 }

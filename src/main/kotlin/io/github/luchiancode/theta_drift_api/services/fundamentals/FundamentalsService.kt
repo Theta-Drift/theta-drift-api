@@ -32,6 +32,7 @@ class FundamentalsService(
         if (missing.isNotEmpty()) {
             val fetched = eulerpoolFundamentalsService.getQuotes(missing, startedAt)
                 .mapValues { (_, quote) -> quote.toEntity() }
+
             quotes.putAll(fetched)
             quoteRepository.saveAll(fetched.values)
         }
