@@ -24,25 +24,28 @@ class MarketDataTools(
     private val articleService: ArticleService,
     private val jsonMapper: JsonMapper,
 ) {
-    @McpTool(name = "get_quotes", description = "Get Eulerpool's latest quotes for 1 to 20 ticker symbols.")
+
+    private fun text(body: Any?): String = body?.let { jsonMapper.writeValueAsString(it) }.orEmpty()
+
+    @McpTool(name = "get_quotes", description = "Get latest quotes for 1 to 20 ticker symbols.")
     fun quotes(
         @McpToolParam(description = "Ticker symbols") @Size(min = 1, max = 20) symbols: List<@NotNull @Pattern(regexp = TICKER_PATTERN) String>,
     ): String = text(fundamentalsService.getQuotes(normalizeQuoteSymbols(symbols)))
 
-    @McpTool(name = "get_ratios", description = "Get Eulerpool financial ratios for a ticker symbol.")
+    @McpTool(name = "get_ratios", description = "Get financial ratios for a ticker symbol.")
     fun ratios(
         @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) symbol: String,
     ): String = text(fundamentalsService.getRatios(normalizeSymbol(symbol)))
 
-    @McpTool(name = "get_articles", description = "Get general market articles from Eulerpool.")
+    @McpTool(name = "get_articles", description = "Get general market articles .")
     fun marketArticles(
         @McpToolParam(description = "Maximum articles, defaults to 25", required = false) @Min(1) @Max(1000) limit: Int?,
     ): String = text(articleService.getArticles(limit ?: 25))
 
-    @McpTool(name = "get_latest_articles", description = "Get the latest RSS articles from Eulerpool.")
+    @McpTool(name = "get_latest_articles", description = "Get the latest articles from Eulerpool.")
     fun latestArticles(): String = text(articleService.getLatestArticles())
 
-    @McpTool(name = "get_articles_for_ticker", description = "Get Eulerpool articles mentioning a ticker.")
+    @McpTool(name = "get_articles_for_ticker", description = "Get  articles by ticker.")
     fun tickerArticles(
         @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) symbol: String,
     ): String = text(articleService.getArticlesForTicker(normalizeSymbol(symbol)))
@@ -57,6 +60,5 @@ class MarketDataTools(
         @McpToolParam(description = "Maximum articles to return (1 to 50), defaults to 10", required = false) @Min(1) @Max(50) limit: Int?,
     ): String = text(articleService.searchArticles(query.trim(), days, limit ?: 10))
 
-    private fun text(body: Any?): String = body?.let { jsonMapper.writeValueAsString(it) }.orEmpty()
 }
 

@@ -17,7 +17,7 @@ interface ArticleRepository : JpaRepository<Article, Long> {
         WHERE a.embedding IS NOT NULL
           AND a.pubDate >= :since
           AND cosine_distance(a.embedding, :queryEmbedding) <= :maxDistance
-        ORDER BY cosine_distance(a.embedding, :queryEmbedding), a.pubDate DESC, a.id DESC
+        ORDER BY cosine_distance(a.embedding, :queryEmbedding), a.pubDate DESC
         """,
     )
     fun searchByEmbedding(

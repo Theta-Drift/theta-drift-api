@@ -23,38 +23,30 @@ class DecisionClient(
         val state = "$title\n\n$description"
 
         return instruments.chunked(254).flatMap { batch ->
-            val keyed = batch.associateBy { "${it.assetClass}:${it.identifier}" }
-            val criteria = keyed.mapValues { (_, i) -> "${i.name} (${i.sector})" } +
-                ("none" to "None of these assets are relevant")
+            val criteria = batch.associate { it.name to it.sector } +
+                    ("none" to "None of these assets are relevant")
+
+            val questions = mapOf(
+                "relevant" to mapOf(
+                    "type" to "choice",
+                    "instructions" to "Which of these assets is this financial article relevant to or likely to have a considerable impact?",
+                    "criteria" to criteria,
+                ),
+            )
 
             val response = restClient.post()
                 .uri("/v1/systemone")
-                .body(
-                    mapOf(
-                        "model" to model,
-                        "state" to state,
-                        "questions" to mapOf(
-                            "relevant" to mapOf(
-                                "type" to "choice",
-                                "instructions" to "Which of these assets is this financial article relevant to or likely to impact?",
-                                "criteria" to criteria,
-                            ),
-                        ),
-                    ),
-                )
+                .body(mapOf("model" to model, "state" to state, "questions" to questions))
                 .retrieve()
                 .body(SelectedInstrumentsDto::class.java)
-                ?: throw IllegalStateException("Decision model returned an empty response.")
 
-            val answer = response.answers["relevant"] ?: return@flatMap emptyList()
-            val noneProb = answer.probabilities["none"] ?: 0.0
-            val selected = keyed.filterKeys { key ->
-                val p = answer.probabilities[key] ?: 0.0
-                p >= 0.1 && p > noneProb
-            }
+            val answer = response?.answers["relevant"] ?: return emptyList()
 
-            logger.info("Decision: choice={}, none={}, selected={}", answer.choice, noneProb, selected.keys)
-            selected.values
+            logger.info("Decision: choice={},  probabilities={}", answer.choice,  answer.probabilities)
+
+            if (answer.choice == "none") return emptyList()
+
+            batch.filter { (answer.probabilities[it.name] ?: 0.0) >= 0.25 }
         }
     }
 }

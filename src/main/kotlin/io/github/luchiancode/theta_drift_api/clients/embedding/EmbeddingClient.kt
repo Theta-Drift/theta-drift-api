@@ -24,6 +24,7 @@ class EmbeddingClient(
             .body(JsonNode::class.java)
 
         val vector = response?.path("data")?.path(0)?.path("embedding")
+
         if (vector == null || !vector.isArray || vector.size() == 0) {
             throw IllegalStateException("Embedding endpoint returned no embedding vector.")
         }

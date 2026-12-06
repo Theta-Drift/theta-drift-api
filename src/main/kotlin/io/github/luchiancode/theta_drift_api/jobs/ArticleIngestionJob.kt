@@ -35,7 +35,7 @@ class ArticleIngestionJob(
                         NO_OP
                     } else {
                         //finAnalysisClient.rate(article, relevant)
-                        PROCESSED
+                        IN_PROGRESS
                     }
                 } catch (e: Exception) {
                     logger.warn("Article {} failed: {}", article.id, e.message)
