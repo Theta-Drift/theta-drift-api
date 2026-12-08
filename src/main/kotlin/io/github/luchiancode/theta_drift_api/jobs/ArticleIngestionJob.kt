@@ -1,11 +1,12 @@
 package io.github.luchiancode.theta_drift_api.jobs
 
 import io.github.luchiancode.theta_drift_api.clients.decision.DecisionClient
-import io.github.luchiancode.theta_drift_api.clients.finanalysis.FinAnalysisClient
+import io.github.luchiancode.theta_drift_api.clients.finanalysis.FinAnalysisAgentClient
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.*
 import io.github.luchiancode.theta_drift_api.db.repositories.ArticleRepository
 import io.github.luchiancode.theta_drift_api.db.repositories.InstrumentRepository
 import io.github.luchiancode.theta_drift_api.services.article.ArticleService
+import io.github.luchiancode.theta_drift_api.services.report.ReportService
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.scheduling.annotation.Scheduled
@@ -18,7 +19,8 @@ class ArticleIngestionJob(
     private val articleRepository: ArticleRepository,
     private val instrumentRepository: InstrumentRepository,
     private val decisionClient: DecisionClient,
-    private val finAnalysisClient: FinAnalysisClient,
+    private val reportService: ReportService,
+    private val finAnalysisAgentClient: FinAnalysisAgentClient,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -34,7 +36,8 @@ class ArticleIngestionJob(
                     if (relevant.isEmpty()) {
                         NO_OP
                     } else {
-                        //finAnalysisClient.rate(article, relevant)
+                        val report = reportService.buildReport(relevant)
+                        //finAnalysisAgentClient.rate(article, relevant, report)
                         IN_PROGRESS
                     }
                 } catch (e: Exception) {
