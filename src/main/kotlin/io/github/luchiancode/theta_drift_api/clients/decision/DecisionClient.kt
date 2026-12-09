@@ -44,7 +44,7 @@ class DecisionClient(
 
             if (answer.choice == "none") return emptyList()
 
-            //logger.info("Selected: {}", answer.probabilities.filterValues { it > (answer.probabilities["none"] ?: 0.0) })
+            logger.info("Selected: {}", answer.probabilities.filterValues { it > (answer.probabilities["none"] ?: 0.0) })
 
             batch.filter { (answer.probabilities[it.name] ?: 0.0) >= (answer.probabilities["none"] ?: 0.0) }
         }

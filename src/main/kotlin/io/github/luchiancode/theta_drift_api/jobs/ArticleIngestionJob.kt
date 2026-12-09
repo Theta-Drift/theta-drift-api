@@ -37,7 +37,7 @@ class ArticleIngestionJob(
                         NO_OP
                     } else {
                         val report = reportService.buildReport(relevant)
-                        //finAnalysisAgentClient.rate(article, relevant, report)
+                        finAnalysisAgentClient.rate(article, relevant, report)
                         IN_PROGRESS
                     }
                 } catch (e: Exception) {
