@@ -51,6 +51,10 @@ dependencyManagement {
 	}
 }
 
+allOpen {
+	annotation("jakarta.persistence.Entity")
+}
+
 kotlin {
 	compilerOptions {
 		freeCompilerArgs.addAll("-Xjsr305=strict", "-Xemit-jvm-type-annotations")

@@ -6,4 +6,4 @@ internal fun normalizeSymbol(symbol: String): String = symbol.trim().uppercase()
 
 internal fun normalizeQuoteSymbols(symbols: List<String>): List<String> =
     symbols.map(::normalizeSymbol).distinct()
-
+    

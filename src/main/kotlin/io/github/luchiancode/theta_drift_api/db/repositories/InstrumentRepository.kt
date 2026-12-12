@@ -12,6 +12,8 @@ interface InstrumentRepository : JpaRepository<Instrument, Long> {
 
     fun findByAssetClassAndIdentifier(assetClass: AssetClass, identifier: String): Instrument?
 
+    fun findByTickerIn(tickers: Collection<String>): List<Instrument>
+
     @Transactional
     fun upsertAll(instruments: List<Instrument>) {
         for (instrument in instruments) {
