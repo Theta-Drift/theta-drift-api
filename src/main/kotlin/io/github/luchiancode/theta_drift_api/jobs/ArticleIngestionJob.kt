@@ -37,7 +37,12 @@ class ArticleIngestionJob(
                         NO_OP
                     } else {
                         val report = reportService.buildReport(relevant)
-                        finAnalysisAgentClient.rate(article, relevant, report)
+                        
+                        finAnalysisAgentClient.rate(article, relevant, report).also {
+                            check(it?.path("status")?.asString() == "received") {
+                                "Article ${article.id} did not reach the agent"
+                            }
+                        }
                         IN_PROGRESS
                     }
                 } catch (e: Exception) {
