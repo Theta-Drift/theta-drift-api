@@ -40,9 +40,9 @@ class DecisionClient(
                 .retrieve()
                 .body(SelectedInstrumentsDto::class.java)
 
-            val answer = response?.answers["relevant"] ?: return emptyList()
+            val answer = response?.answers["relevant"] ?: return@flatMap emptyList()
 
-            if (answer.choice == "none") return emptyList()
+            if (answer.choice == "none") return@flatMap emptyList()
 
             logger.info("Selected: {}", answer.probabilities.filterValues { it > (answer.probabilities["none"] ?: 0.0) })
 

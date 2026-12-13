@@ -1,28 +1,31 @@
 package io.github.luchiancode.theta_drift_api.api.rest
 
 import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
+import io.github.luchiancode.theta_drift_api.api.dtos.RatingDto
 import io.github.luchiancode.theta_drift_api.api.normalizeSymbol
 import io.github.luchiancode.theta_drift_api.services.article.ArticleService
+import io.github.luchiancode.theta_drift_api.services.rating.RatingService
+import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotEmpty
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
+import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class ArticleController(private val articleService: ArticleService) {
-    @GetMapping("/articles")
-    fun marketArticles(
-        @RequestParam(defaultValue = "25") @Min(1) @Max(1000) limit: Int,
-    ) = articleService.getArticles(limit)
-
-    @GetMapping("/articles/latest")
-    fun latestArticles() = articleService.getLatestArticles()
-
+class ArticleController(
+    private val articleService: ArticleService,
+    private val ratingService: RatingService,
+) {
     @GetMapping("/articles/search")
     fun searchArticles(
         @RequestParam @NotBlank @Size(max = 500) query: String,
@@ -34,4 +37,18 @@ class ArticleController(private val articleService: ArticleService) {
     fun tickerArticles(
         @PathVariable @Pattern(regexp = TICKER_PATTERN) symbol: String,
     ) = articleService.getArticlesForTicker(normalizeSymbol(symbol))
+
+    @GetMapping("/articles/rated")
+    fun getRatedArticles(@RequestParam(defaultValue = "50") @Min(1) @Max(200) limit: Int) =
+        ratingService.getRatedArticles(limit)
+
+    @GetMapping("/articles/{articleId}/ratings")
+    fun getRatedArticle(@PathVariable articleId: Long) = ratingService.getRatedArticle(articleId)
+
+    @PostMapping("/articles/{articleId}/ratings")
+    @ResponseStatus(HttpStatus.CREATED)
+    fun saveRatings(
+        @PathVariable articleId: Long,
+        @RequestBody @NotEmpty ratings: List<@Valid RatingDto>,
+    ) = ratingService.saveRatings(articleId, ratings)
 }

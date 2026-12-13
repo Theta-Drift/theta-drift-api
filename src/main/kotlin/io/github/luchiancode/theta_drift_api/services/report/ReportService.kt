@@ -31,7 +31,9 @@ class ReportService(
 
         return symbols.associateWith { symbol ->
             InstrumentReport(
-                ratio = fundamentalsService.getRatios(symbol),
+                //TO DO
+                ratio = null,
+                //ratio = fundamentalsService.getRatios(symbol),
                 quote = quotes[symbol],
                 ohlcv = ohlcvService.getOhlcv(symbol),
             )
