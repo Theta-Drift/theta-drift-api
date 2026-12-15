@@ -12,7 +12,7 @@ import java.time.Instant
 @Entity
 @Table(name = "quotes")
 class Quote(
-    val symbol: String,
+    val ticker: String,
     val price: BigDecimal?,
     val fetchedAt: Instant,
     @get:JsonIgnore

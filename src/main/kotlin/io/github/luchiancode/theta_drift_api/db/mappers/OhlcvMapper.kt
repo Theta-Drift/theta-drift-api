@@ -4,7 +4,7 @@ import io.github.luchiancode.eulerpool_adapter.domain.EPOhlcv
 import io.github.luchiancode.theta_drift_api.db.entities.Ohlcv
 
 fun EPOhlcv.toEntity() = Ohlcv(
-    symbol = symbol,
+    ticker = ticker,
     timestamp = timestamp,
     open = open,
     high = high,

@@ -47,8 +47,8 @@ class ArticleService(
 
     fun getArticles(limit: Int) = eulerpoolArticleService.getArticles(limit)
 
-    fun getArticlesForTicker(symbol: String): List<Article> =
-        ratingRepository.findByInstrumentTickerIgnoreCaseOrderByArticlePubDateDesc(symbol)
+    fun getArticlesForTicker(ticker: String): List<Article> =
+        ratingRepository.findByInstrumentTickerIgnoreCaseOrderByArticlePubDateDesc(ticker)
             .map { it.article }
             .distinctBy { it.id }
 

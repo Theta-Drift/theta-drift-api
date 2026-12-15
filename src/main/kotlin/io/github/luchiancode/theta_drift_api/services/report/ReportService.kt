@@ -1,6 +1,6 @@
 package io.github.luchiancode.theta_drift_api.services.report
 
-import io.github.luchiancode.theta_drift_api.api.normalizeSymbol
+import io.github.luchiancode.theta_drift_api.api.normalizeTicker
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument
 import io.github.luchiancode.theta_drift_api.db.entities.Ohlcv
 import io.github.luchiancode.theta_drift_api.db.entities.Quote
@@ -21,21 +21,21 @@ class ReportService(
     private val ohlcvService: OhlcvService,
 ) {
     fun buildReport(instruments: List<Instrument>): Map<String, InstrumentReport> {
-        val symbols = instruments
-            .mapNotNull { it.ticker?.takeIf(String::isNotBlank)?.let(::normalizeSymbol) }
+        val tickers = instruments
+            .mapNotNull { it.ticker?.takeIf(String::isNotBlank)?.let(::normalizeTicker) }
             .distinct()
 
-        if (symbols.isEmpty()) return emptyMap()
+        if (tickers.isEmpty()) return emptyMap()
 
-        val quotes = fundamentalsService.getQuotes(symbols)
+        val quotes = fundamentalsService.getQuotes(tickers)
 
-        return symbols.associateWith { symbol ->
+        return tickers.associateWith { ticker ->
             InstrumentReport(
                 //TO DO
                 ratio = null,
-                //ratio = fundamentalsService.getRatios(symbol),
-                quote = quotes[symbol],
-                ohlcv = ohlcvService.getOhlcv(symbol),
+                //ratio = fundamentalsService.getRatios(ticker),
+                quote = quotes[ticker],
+                ohlcv = ohlcvService.getOhlcv(ticker),
             )
         }
     }

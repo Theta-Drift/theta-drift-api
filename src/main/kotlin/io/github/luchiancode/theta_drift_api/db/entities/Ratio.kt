@@ -19,7 +19,7 @@ import java.time.LocalDate
 @Entity
 @Table(name = "ratios")
 class Ratio(
-    val symbol: String,
+    val ticker: String,
     val asOf: LocalDate?,
     val updatedAt: Instant?,
     val fetchedAt: Instant,

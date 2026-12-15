@@ -1,7 +1,7 @@
 package io.github.luchiancode.theta_drift_api.api.rest
 
 import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
-import io.github.luchiancode.theta_drift_api.api.normalizeQuoteSymbols
+import io.github.luchiancode.theta_drift_api.api.normalizeQuoteTickers
 import io.github.luchiancode.theta_drift_api.services.fundamentals.FundamentalsService
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
@@ -16,6 +16,6 @@ class FundamentalsController(
 ) {
     @GetMapping("/quotes")
     fun quotes(
-        @RequestParam @Size(min = 1, max = 20) symbols: List<@NotNull @Pattern(regexp = TICKER_PATTERN) String>,
-    ) = fundamentalsService.getQuotes(normalizeQuoteSymbols(symbols))
+        @RequestParam @Size(min = 1, max = 20) tickers: List<@NotNull @Pattern(regexp = TICKER_PATTERN) String>,
+    ) = fundamentalsService.getQuotes(normalizeQuoteTickers(tickers))
 }

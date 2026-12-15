@@ -4,7 +4,7 @@ import io.github.luchiancode.eulerpool_adapter.domain.EPQuote
 import io.github.luchiancode.theta_drift_api.db.entities.Quote
 
 fun EPQuote.toEntity() = Quote(
-    symbol = symbol,
+    ticker = ticker,
     price = price,
     fetchedAt = fetchedAt,
 )

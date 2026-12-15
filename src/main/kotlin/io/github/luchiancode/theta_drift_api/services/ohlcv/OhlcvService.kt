@@ -16,19 +16,19 @@ class OhlcvService(
     private val lookback = Duration.ofDays(365)
     private val barInterval = Duration.ofDays(1)
 
-    fun getOhlcv(symbol: String): List<Ohlcv> {
+    fun getOhlcv(ticker: String): List<Ohlcv> {
         val now = Instant.now()
         val from = now.minus(lookback)
-        val latest = ohlcvRepository.findFirstBySymbolOrderByTimestampDesc(symbol)
+        val latest = ohlcvRepository.findFirstByTickerOrderByTimestampDesc(ticker)
 
         if (latest == null) {
-            val fetched = eulerpoolOhlcvService.getOhlcv(symbol, from, now)
+            val fetched = eulerpoolOhlcvService.getOhlcv(ticker, from, now)
             if (fetched.isNotEmpty()) {
                 ohlcvRepository.saveAll(fetched.map { it.toEntity() })
             }
         } else if (!now.isBefore(latest.timestamp.plus(barInterval))) {
             val newCandles = eulerpoolOhlcvService
-                .getOhlcv(symbol, latest.timestamp.plusSeconds(1), now)
+                .getOhlcv(ticker, latest.timestamp.plusSeconds(1), now)
                 .filter { it.timestamp.isAfter(latest.timestamp) }
 
             if (newCandles.isNotEmpty()) {
@@ -36,6 +36,6 @@ class OhlcvService(
             }
         }
 
-        return ohlcvRepository.findBySymbolAndTimestampBetweenOrderByTimestampAsc(symbol, from, now)
+        return ohlcvRepository.findByTickerAndTimestampBetweenOrderByTimestampAsc(ticker, from, now)
     }
 }

@@ -16,7 +16,7 @@ description: Shared coding conventions and project structure rules for theta-dri
 
 Root package `io.github.luchiancode.theta_drift_api`:
 
-- `api/` — REST controllers (`api/rest`), MCP tools (`api/mcp`), request DTOs (`api/dtos`), and shared symbol helpers in `api/RequestValidation.kt`.
+- `api/` — REST controllers (`api/rest`), MCP tools (`api/mcp`), request DTOs (`api/dtos`), and shared ticker helpers in `api/RequestValidation.kt`.
 - `clients/` — outbound HTTP clients grouped by provider (`decision`, `embedding`, `finanalysis`) with response DTOs in `clients/dtos`.
 - `config/` — Spring `@Configuration` classes (`ApiSecurity`, `DecisionClientConfiguration`).
 - `db/` — JPA `entities`, `repositories`, and entity mappers in `db/mappers` (`toEntity()` extensions).
@@ -38,6 +38,10 @@ Root package `io.github.luchiancode.theta_drift_api`:
 - Transport models are `data class`es (`RatingDto`, `RatedArticleDto`); persistence models are entities.
 - Upstream → entity mapping is an extension function (`toEntity()`) in `db/mappers`.
 
+## Domain naming
+
+- `ticker` is the canonical external identifier (DTO fields, entity fields, report map keys). `identifier`/`isin`/`wkn` stay internal to `Instrument`.
+
 ## Services & clients
 
 - Services are `@Service` classes with constructor injection; controllers stay thin and delegate.
@@ -48,7 +52,7 @@ Root package `io.github.luchiancode.theta_drift_api`:
 ## Web layer
 
 - Controllers validate inputs with jakarta annotations (`@Pattern`, `@Size`, `@Min`, `@Max`, `@NotBlank`, `@Valid`) and delegate.
-- Normalize symbols through `api/RequestValidation.kt`: `normalizeSymbol` (trim + uppercase), `normalizeQuoteSymbols` (normalize + distinct), `TICKER_PATTERN`.
+- Normalize tickers through `api/RequestValidation.kt`: `normalizeTicker` (trim + uppercase), `normalizeQuoteTickers` (normalize + distinct), `TICKER_PATTERN`.
 - Throw `ResponseStatusException` for errors; problem details are enabled (`spring.mvc.problemdetails`).
 - MCP tools are `@McpTool` / `@McpToolParam` methods in `api/mcp/MarketDataTools.kt`, returning JSON strings via `JsonMapper`.
 

@@ -18,17 +18,17 @@ class FundamentalsService(
 ) {
     private val maxAge = Duration.ofMinutes(2)
 
-    fun getQuotes(symbols: List<String>): Map<String, Quote> {
+    fun getQuotes(tickers: List<String>): Map<String, Quote> {
         val startedAt = Instant.now()
         val cutoff = startedAt.minus(maxAge)
         val quotes = mutableMapOf<String, Quote>()
 
-        for (symbol in symbols) {
-            val latest = quoteRepository.findFirstBySymbolOrderByFetchedAtDescIdDesc(symbol)
-            if (latest != null && latest.fetchedAt >= cutoff) quotes[symbol] = latest
+        for (ticker in tickers) {
+            val latest = quoteRepository.findFirstByTickerOrderByFetchedAtDescIdDesc(ticker)
+            if (latest != null && latest.fetchedAt >= cutoff) quotes[ticker] = latest
         }
 
-        val missing = symbols.filterNot(quotes::containsKey)
+        val missing = tickers.filterNot(quotes::containsKey)
         if (missing.isNotEmpty()) {
             val fetched = eulerpoolFundamentalsService.getQuotes(missing, startedAt)
                 .mapValues { (_, quote) -> quote.toEntity() }
@@ -36,17 +36,17 @@ class FundamentalsService(
             quotes.putAll(fetched)
             quoteRepository.saveAll(fetched.values)
         }
-        return symbols.mapNotNull { symbol -> quotes[symbol]?.let { symbol to it } }.toMap()
+        return tickers.mapNotNull { ticker -> quotes[ticker]?.let { ticker to it } }.toMap()
     }
 
-    fun getRatios(symbol: String): Ratio? {
+    fun getRatios(ticker: String): Ratio? {
         val startedAt = Instant.now()
-        val latest = ratioRepository.findFirstBySymbolOrderByFetchedAtDescIdDesc(symbol)
+        val latest = ratioRepository.findFirstByTickerOrderByFetchedAtDescIdDesc(ticker)
         if (latest != null && latest.fetchedAt >= startedAt.minus(maxAge)) {
             return latest
         }
 
-        val fetched = eulerpoolFundamentalsService.getRatios(symbol, startedAt)?.toEntity() ?: return null
+        val fetched = eulerpoolFundamentalsService.getRatios(ticker, startedAt)?.toEntity() ?: return null
         return ratioRepository.save(fetched)
     }
 }

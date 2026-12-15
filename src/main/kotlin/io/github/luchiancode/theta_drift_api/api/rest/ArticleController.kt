@@ -2,7 +2,7 @@ package io.github.luchiancode.theta_drift_api.api.rest
 
 import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
 import io.github.luchiancode.theta_drift_api.api.dtos.RatingDto
-import io.github.luchiancode.theta_drift_api.api.normalizeSymbol
+import io.github.luchiancode.theta_drift_api.api.normalizeTicker
 import io.github.luchiancode.theta_drift_api.services.article.ArticleService
 import io.github.luchiancode.theta_drift_api.services.rating.RatingService
 import jakarta.validation.Valid
@@ -33,10 +33,10 @@ class ArticleController(
         @RequestParam(defaultValue = "10") @Min(1) @Max(50) limit: Int,
     ) = articleService.searchArticles(query.trim(), days, limit)
 
-    @GetMapping("/tickers/{symbol}/articles")
+    @GetMapping("/tickers/{ticker}/articles")
     fun tickerArticles(
-        @PathVariable @Pattern(regexp = TICKER_PATTERN) symbol: String,
-    ) = articleService.getArticlesForTicker(normalizeSymbol(symbol))
+        @PathVariable @Pattern(regexp = TICKER_PATTERN) ticker: String,
+    ) = articleService.getArticlesForTicker(normalizeTicker(ticker))
 
     @GetMapping("/articles/rated")
     fun getRatedArticles(@RequestParam(defaultValue = "50") @Min(1) @Max(200) limit: Int) =

@@ -5,10 +5,10 @@ import java.time.Instant
 import org.springframework.data.jpa.repository.JpaRepository
 
 interface OhlcvRepository : JpaRepository<Ohlcv, Long> {
-    fun findFirstBySymbolOrderByTimestampDesc(symbol: String): Ohlcv?
+    fun findFirstByTickerOrderByTimestampDesc(ticker: String): Ohlcv?
 
-    fun findBySymbolAndTimestampBetweenOrderByTimestampAsc(
-        symbol: String,
+    fun findByTickerAndTimestampBetweenOrderByTimestampAsc(
+        ticker: String,
         from: Instant,
         to: Instant,
     ): List<Ohlcv>

@@ -1,8 +1,8 @@
 package io.github.luchiancode.theta_drift_api.api.mcp
 
 import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
-import io.github.luchiancode.theta_drift_api.api.normalizeQuoteSymbols
-import io.github.luchiancode.theta_drift_api.api.normalizeSymbol
+import io.github.luchiancode.theta_drift_api.api.normalizeQuoteTickers
+import io.github.luchiancode.theta_drift_api.api.normalizeTicker
 import io.github.luchiancode.theta_drift_api.services.article.ArticleService
 import io.github.luchiancode.theta_drift_api.services.fundamentals.FundamentalsService
 import jakarta.validation.constraints.Max
@@ -27,15 +27,15 @@ class MarketDataTools(
 
     private fun text(body: Any?): String = body?.let { jsonMapper.writeValueAsString(it) }.orEmpty()
 
-    @McpTool(name = "get_quotes", description = "Get latest quotes for 1 to 20 ticker symbols.")
+    @McpTool(name = "get_quotes", description = "Get latest quotes for 1 to 20 tickers.")
     fun quotes(
-        @McpToolParam(description = "Ticker symbols") @Size(min = 1, max = 20) symbols: List<@NotNull @Pattern(regexp = TICKER_PATTERN) String>,
-    ): String = text(fundamentalsService.getQuotes(normalizeQuoteSymbols(symbols)))
+        @McpToolParam(description = "Tickers") @Size(min = 1, max = 20) tickers: List<@NotNull @Pattern(regexp = TICKER_PATTERN) String>,
+    ): String = text(fundamentalsService.getQuotes(normalizeQuoteTickers(tickers)))
 
-    @McpTool(name = "get_ratios", description = "Get financial ratios for a ticker symbol.")
+    @McpTool(name = "get_ratios", description = "Get financial ratios for a ticker.")
     fun ratios(
-        @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) symbol: String,
-    ): String = text(fundamentalsService.getRatios(normalizeSymbol(symbol)))
+        @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) ticker: String,
+    ): String = text(fundamentalsService.getRatios(normalizeTicker(ticker)))
 
     @McpTool(name = "get_articles", description = "Get general market articles .")
     fun marketArticles(
@@ -47,8 +47,8 @@ class MarketDataTools(
 
     @McpTool(name = "get_articles_for_ticker", description = "Get  articles by ticker.")
     fun tickerArticles(
-        @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) symbol: String,
-    ): String = text(articleService.getArticlesForTicker(normalizeSymbol(symbol)))
+        @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) ticker: String,
+    ): String = text(articleService.getArticlesForTicker(normalizeTicker(ticker)))
 
     @McpTool(
         name = "search_articles",
