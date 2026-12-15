@@ -17,15 +17,15 @@ description: Shared coding conventions and project structure rules for theta-dri
 Root package `io.github.luchiancode.theta_drift_api`:
 
 - `api/` — REST controllers (`api/rest`), MCP tools (`api/mcp`), request DTOs (`api/dtos`), and shared ticker helpers in `api/RequestValidation.kt`.
-- `clients/` — outbound HTTP clients grouped by provider (`decision`, `embedding`, `finanalysis`) with response DTOs in `clients/dtos`.
-- `config/` — Spring `@Configuration` classes (`ApiSecurity`, `DecisionClientConfiguration`).
+- `clients/` — outbound HTTP clients grouped by provider with response DTOs in `clients/dtos`.
+- `config/` — Spring `@Configuration(proxyBeanMethods = false)` classes.
 - `db/` — JPA `entities`, `repositories`, and entity mappers in `db/mappers` (`toEntity()` extensions).
-- `jobs/` — `@Scheduled` work (`ArticleIngestionJob`).
-- `services/` — domain services grouped by feature (`article`, `fundamentals`, `instrument`, `ohlcv`, `rating`, `report`), with service DTOs (`services/dtos`) and mappers (`services/mappers`).
+- `jobs/` — `@Scheduled` background work, gated by `@ConditionalOnProperty`.
+- `services/` — domain services grouped by feature, with service DTOs (`services/dtos`) and mappers (`services/mappers`).
 
 ## Persistence
 
-- Entities are regular `class`es, never `data class`. DB-generated ids are `val id: Long? = null` annotated `@get:JsonIgnore`.
+- Entities are regular `class`es, never `data class`. DB-generated ids are `val id: Long? = null` annotated `@get:JsonIgnore`. Use `BigDecimal` for prices, ratios, and volumes, and `Instant` for timestamps.
 - Enforce uniqueness in the Flyway migration and mirror it in `@Table(uniqueConstraints = ...)`; do not rely on application checks alone.
 - Associations are `FetchType.LAZY`. Add `@EntityGraph` to repository methods to avoid N+1 (see `RatingRepository`).
 - Schema is migration-driven. Add `src/main/resources/db/migration/V<n>__<name>.sql`; `spring.jpa.hibernate.ddl-auto: none`.
@@ -34,7 +34,7 @@ Root package `io.github.luchiancode.theta_drift_api`:
 
 ## Entities vs DTOs
 
-- Do not return entities from API responses. Map to DTOs (`toRatedArticleDto`, `toRatedAssetDto`).
+- Use `data class` DTOs for request bodies (`api/dtos`, with `@field:` validation annotations) and composite responses (`services/dtos`); simple reads that serialize entities directly must hide internal fields (`id`, `embedding`) with `@get:JsonIgnore`.
 - Transport models are `data class`es (`RatingDto`, `RatedArticleDto`); persistence models are entities.
 - Upstream → entity mapping is an extension function (`toEntity()`) in `db/mappers`.
 
@@ -44,7 +44,7 @@ Root package `io.github.luchiancode.theta_drift_api`:
 
 ## Services & clients
 
-- Services are `@Service` classes with constructor injection; controllers stay thin and delegate.
+- Services are `@Service` classes with constructor injection (use `@param:` on constructor `@Value` / `@Qualifier`); controllers stay thin and delegate.
 - Outbound HTTP uses `RestClient` built from `RestClient.Builder` with `.baseUrl(...)` from config; `setBearerAuth(...)` when an API key is configured.
 - Connect/read timeouts are global (`spring.http.clients` in `application.yaml`).
 - Logging via `LoggerFactory.getLogger(javaClass)`.
