@@ -9,18 +9,20 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 
 interface ArticleRepository : JpaRepository<Article, Long> {
-    fun findByStatusOrderByPubDateDesc(status: ArticleProcessingStatus, pageable: Pageable): List<Article>
+    fun findByStatusOrderByPublishedAtDesc(status: ArticleProcessingStatus, pageable: Pageable): List<Article>
 
-    fun findByGuidAndPubDate(guid: String, pubDate: Instant): Article?
+    fun findAllByOrderByPublishedAtDesc(pageable: Pageable): List<Article>
+
+    fun findByExternalIdIn(externalIds: Collection<String>): List<Article>
 
     @Query(
         """
         SELECT a
         FROM Article a
         WHERE a.embedding IS NOT NULL
-          AND a.pubDate >= :since
+          AND a.publishedAt >= :since
           AND cosine_distance(a.embedding, :queryEmbedding) <= :maxDistance
-        ORDER BY cosine_distance(a.embedding, :queryEmbedding), a.pubDate DESC
+        ORDER BY cosine_distance(a.embedding, :queryEmbedding), a.publishedAt DESC
         """,
     )
     fun searchByEmbedding(

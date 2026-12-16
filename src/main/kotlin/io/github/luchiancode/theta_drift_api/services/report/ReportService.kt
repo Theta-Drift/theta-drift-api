@@ -22,7 +22,8 @@ class ReportService(
 ) {
     fun buildReport(instruments: List<Instrument>): Map<String, InstrumentReport> {
         val tickers = instruments
-            .mapNotNull { it.ticker?.takeIf(String::isNotBlank)?.let(::normalizeTicker) }
+            .map { normalizeTicker(it.ticker) }
+            .filter(String::isNotBlank)
             .distinct()
 
         if (tickers.isEmpty()) return emptyMap()
@@ -31,11 +32,9 @@ class ReportService(
 
         return tickers.associateWith { ticker ->
             InstrumentReport(
-                //TO DO
-                ratio = null,
-                //ratio = fundamentalsService.getRatios(ticker),
+                ratio = fundamentalsService.getRatios(ticker),
                 quote = quotes[ticker],
-                ohlcv = ohlcvService.getOhlcv(ticker),
+                //ohlcv = ohlcvService.getOhlcv(ticker),
             )
         }
     }

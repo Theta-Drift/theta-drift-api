@@ -9,8 +9,8 @@ import org.springframework.web.client.RestClient
 class DecisionClientConfiguration {
     @Bean
     fun decisionRestClient(builder: RestClient.Builder, environment: Environment): RestClient {
-        val baseUrl = environment.getRequiredProperty("decision.base-url")
-        val apiKey = environment.getProperty("decision.api-key", "")
+        val baseUrl = environment.getProperty("DECISION_BASE_URL", "")
+        val apiKey = environment.getProperty("DECISION_API_KEY", "")
         return builder.baseUrl(baseUrl)
             .defaultHeaders { if (apiKey.isNotBlank()) it.setBearerAuth(apiKey) }
             .build()

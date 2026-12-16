@@ -11,19 +11,19 @@ import org.springframework.web.client.RestClient
 @Component
 class DecisionClient(
     @param:Qualifier("decisionRestClient") private val restClient: RestClient,
-    @param:Value("\${decision.model}") private val model: String,
+    @param:Value("\${DECISION_MODEL:}") private val model: String,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     fun filterRelevantInstruments(
         title: String,
-        description: String,
+        body: String,
         instruments: List<Instrument>,
     ): List<Instrument> {
-        val state = "$title\n\n$description"
+        val state = "$title\n\n$body"
 
         return instruments.chunked(254).flatMap { batch ->
-            val criteria = batch.associate { it.name to it.sector } +
+            val criteria = batch.associate { it.ticker to (it.name) } +
                     ("none" to "None of these assets are relevant")
 
             val questions = mapOf(
@@ -46,7 +46,7 @@ class DecisionClient(
 
             logger.info("Selected: {}", answer.probabilities.filterValues { it > (answer.probabilities["none"] ?: 0.0) })
 
-            batch.filter { (answer.probabilities[it.name] ?: 0.0) >= (answer.probabilities["none"] ?: 0.0) }
+            batch.filter { (answer.probabilities[it.ticker] ?: 0.0) >= (answer.probabilities["none"] ?: 0.0) }
         }
     }
 }

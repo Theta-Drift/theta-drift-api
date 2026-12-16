@@ -37,12 +37,12 @@ class MarketDataTools(
         @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) ticker: String,
     ): String = text(fundamentalsService.getRatios(normalizeTicker(ticker)))
 
-    @McpTool(name = "get_articles", description = "Get general market articles .")
+    @McpTool(name = "get_articles", description = "Get the most recent saved articles.")
     fun marketArticles(
         @McpToolParam(description = "Maximum articles, defaults to 25", required = false) @Min(1) @Max(1000) limit: Int?,
     ): String = text(articleService.getArticles(limit ?: 25))
 
-    @McpTool(name = "get_latest_articles", description = "Get the latest articles from Eulerpool.")
+    @McpTool(name = "get_latest_articles", description = "Fetch and save the latest articles.")
     fun latestArticles(): String = text(articleService.getLatestArticles())
 
     @McpTool(name = "get_articles_for_ticker", description = "Get  articles by ticker.")

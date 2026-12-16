@@ -1,7 +1,6 @@
 package io.github.luchiancode.theta_drift_api.db.entities
 
 import com.fasterxml.jackson.annotation.JsonIgnore
-import io.github.luchiancode.eulerpool_adapter.domain.AssetClass
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
@@ -10,17 +9,24 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
+
+enum class AssetClass {
+    EQUITY,
+    ETF,
+    MUTUALFUND,
+}
 
 @Entity
-@Table(name = "instruments", uniqueConstraints = [UniqueConstraint(columnNames = ["asset_class", "identifier"])])
+@Table(name = "instruments", uniqueConstraints = [UniqueConstraint(columnNames = ["ticker"])])
 class Instrument(
+    val ticker: String,
     @Enumerated(EnumType.STRING) val assetClass: AssetClass,
-    val identifier: String,
-    val isin: String?,
-    val ticker: String? = null,
     val name: String? = null,
-    val sector: String? = null,
-    val wkn: String? = null,
+    @JdbcTypeCode(SqlTypes.ARRAY) val aliases: List<String> = emptyList(),
+    val exchange: String? = null,
+    val currency: String? = null,
     @get:JsonIgnore
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )

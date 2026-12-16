@@ -24,14 +24,16 @@ enum class ArticleProcessingStatus {
 }
 
 @Entity
-@Table(name = "articles", uniqueConstraints = [UniqueConstraint(columnNames = ["guid", "pub_date"])])
+@Table(name = "articles", uniqueConstraints = [UniqueConstraint(columnNames = ["external_id"])])
 class Article(
-    val guid: String,
-    val pubDate: Instant,
+    @Column(name = "external_id", nullable = false)
+    val externalId: String,
     val title: String,
-    val description: String,
-    val link: String? = null,
-    val category: String? = null,
+    val body: String,
+    val publisher: String? = null,
+    val originalUrl: String? = null,
+    val thumbnail: String? = null,
+    val publishedAt: Instant,
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var status: ArticleProcessingStatus = ArticleProcessingStatus.PENDING,

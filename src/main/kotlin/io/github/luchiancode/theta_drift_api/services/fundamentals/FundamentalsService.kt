@@ -1,6 +1,6 @@
 package io.github.luchiancode.theta_drift_api.services.fundamentals
 
-import io.github.luchiancode.eulerpool_adapter.services.fundamentals.FundamentalsService as EulerpoolFundamentalsService
+import io.github.luchiancode.theta_drift_api.clients.fininfo.FinInfoClient
 import io.github.luchiancode.theta_drift_api.db.entities.Quote
 import io.github.luchiancode.theta_drift_api.db.entities.Ratio
 import io.github.luchiancode.theta_drift_api.db.mappers.toEntity
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service
 
 @Service
 class FundamentalsService(
-    private val eulerpoolFundamentalsService: EulerpoolFundamentalsService,
+    private val finInfoClient: FinInfoClient,
     private val quoteRepository: QuoteRepository,
     private val ratioRepository: RatioRepository,
 ) {
@@ -30,8 +30,8 @@ class FundamentalsService(
 
         val missing = tickers.filterNot(quotes::containsKey)
         if (missing.isNotEmpty()) {
-            val fetched = eulerpoolFundamentalsService.getQuotes(missing, startedAt)
-                .mapValues { (_, quote) -> quote.toEntity() }
+            val fetched = finInfoClient.getQuotes(missing)
+                .mapValues { (_, quote) -> quote.toEntity(startedAt) }
 
             quotes.putAll(fetched)
             quoteRepository.saveAll(fetched.values)
@@ -46,7 +46,7 @@ class FundamentalsService(
             return latest
         }
 
-        val fetched = eulerpoolFundamentalsService.getRatios(ticker, startedAt)?.toEntity() ?: return null
+        val fetched = finInfoClient.getRatios(ticker)?.toEntity(startedAt) ?: return null
         return ratioRepository.save(fetched)
     }
 }

@@ -11,7 +11,7 @@ import tools.jackson.databind.JsonNode
 @Component
 class FinAnalysisAgentClient(
     builder: RestClient.Builder,
-    @param:Value("\${fin-analysis-agent.base-url}") baseUrl: String,
+    @param:Value("\${FIN_ANALYSIS_AGENT_BASE_URL:}") baseUrl: String,
 ) {
     private val restClient: RestClient = builder.baseUrl(baseUrl.trimEnd('/')).build()
 
@@ -23,7 +23,7 @@ class FinAnalysisAgentClient(
         .uri("/api/v1/rate")
         .body(
             mapOf(
-                "article" to mapOf("id" to article.id.toString(), "title" to article.title, "body" to article.description),
+                "article" to mapOf("id" to article.id.toString(), "title" to article.title, "body" to article.body),
                 "instruments" to instruments,
                 "report" to report,
             ),

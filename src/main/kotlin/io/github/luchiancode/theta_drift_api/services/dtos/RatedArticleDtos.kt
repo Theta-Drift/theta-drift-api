@@ -5,16 +5,16 @@ import java.time.Instant
 data class RatedArticleDto(
     val id: Long,
     val title: String,
-    val description: String,
-    val link: String?,
-    val category: String?,
-    val pubDate: Instant,
+    val body: String,
+    val publisher: String?,
+    val originalUrl: String?,
+    val thumbnail: String?,
+    val publishedAt: Instant,
     val ratings: List<RatedAssetDto>,
 )
 
 data class RatedAssetDto(
-    val identifier: String,
-    val ticker: String?,
+    val ticker: String,
     val name: String?,
     val score: Int,
     val confidence: Int,

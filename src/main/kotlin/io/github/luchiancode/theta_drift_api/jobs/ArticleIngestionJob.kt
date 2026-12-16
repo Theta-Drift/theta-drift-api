@@ -13,7 +13,7 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 
 @Component
-@ConditionalOnProperty(name = ["articles.polling-enabled"], havingValue = "true")
+@ConditionalOnProperty(name = ["POLLING_ENABLED"], havingValue = "true")
 class ArticleIngestionJob(
     private val articleService: ArticleService,
     private val articleRepository: ArticleRepository,
@@ -26,13 +26,16 @@ class ArticleIngestionJob(
 
     @Scheduled(fixedDelay = 60_000, initialDelay = 10_000)
     fun pollLatestArticles() {
+        // TO DO: no fetch for every poll
         val instruments = instrumentRepository.findAll().ifEmpty { return }
+
+        logger.info("Polling")
 
         articleService.getLatestArticles()
             .filter { it.status == PENDING }
             .forEach { article ->
                 article.status = try {
-                    val relevant = decisionClient.filterRelevantInstruments(article.title, article.description, instruments)
+                    val relevant = decisionClient.filterRelevantInstruments(article.title, article.body, instruments)
                     if (relevant.isEmpty()) {
                         NO_OP
                     } else {
@@ -46,7 +49,7 @@ class ArticleIngestionJob(
                         IN_PROGRESS
                     }
                 } catch (e: Exception) {
-                    logger.warn("Article {} failed: {}", article.id, e.message)
+                    logger.warn("Article {} failed: {}", article.id, e.message, e)
                     FAILED
                 }
                 articleRepository.save(article)

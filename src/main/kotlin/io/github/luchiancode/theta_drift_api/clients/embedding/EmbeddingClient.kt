@@ -8,9 +8,9 @@ import org.springframework.web.client.RestClient
 @Component
 class EmbeddingClient(
     builder: RestClient.Builder,
-    @param:Value("\${embedding.base-url}") baseUrl: String,
-    @param:Value("\${embedding.api-key:}") apiKey: String,
-    @param:Value("\${embedding.model}") private val model: String,
+    @param:Value("\${EMBEDDING_BASE_URL:}") baseUrl: String,
+    @param:Value("\${EMBEDDING_API_KEY:}") apiKey: String,
+    @param:Value("\${EMBEDDING_MODEL:}") private val model: String,
 ) {
     private val restClient: RestClient = builder.baseUrl(baseUrl.trimEnd('/'))
         .defaultHeaders { if (apiKey.isNotBlank()) it.setBearerAuth(apiKey) }

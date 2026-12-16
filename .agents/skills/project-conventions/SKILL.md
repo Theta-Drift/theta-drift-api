@@ -9,7 +9,8 @@ description: Shared coding conventions and project structure rules for theta-dri
 
 - Kotlin 2.4 / Spring Boot 4.2 / Java 25 toolchain, Gradle Kotlin DSL.
 - Starters: Data JPA, Web, Flyway, RestClient, Security, Validation, Spring AI MCP server (`spring-ai-starter-mcp-server-webmvc`), and `hibernate-vector` for pgvector.
-- Upstream market data comes from the sibling `io.github.luchiancode:eulerpool-adapter` library.
+- Upstream market data (quotes, ratios, instruments) comes from an external REST service via `clients/fininfo/FinInfoClient`.
+- Articles come from freenewsapi.io via `clients/articlesource/ArticleSourceClient` (list, then `/details` per item, `x-api-key` header). `ArticleService.getLatestArticles` fetches details only for unseen external ids, embeds, and saves. The provider's `uuid` is called `externalId` everywhere and is never sent to the fin agent. Never use the word "news" in code names; use "article".
 - JSON is Jackson 3 (`tools.jackson` + `jackson-module-kotlin`).
 
 ## Package layout
@@ -28,7 +29,8 @@ Root package `io.github.luchiancode.theta_drift_api`:
 - Entities are regular `class`es, never `data class`. DB-generated ids are `val id: Long? = null` annotated `@get:JsonIgnore`. Use `BigDecimal` for prices, ratios, and volumes, and `Instant` for timestamps.
 - Enforce uniqueness in the Flyway migration and mirror it in `@Table(uniqueConstraints = ...)`; do not rely on application checks alone.
 - Associations are `FetchType.LAZY`. Add `@EntityGraph` to repository methods to avoid N+1 (see `RatingRepository`).
-- Schema is migration-driven. Add `src/main/resources/db/migration/V<n>__<name>.sql`; `spring.jpa.hibernate.ddl-auto: none`.
+- Schema is migration-driven. Migrations are named `V1.<n>__<info>.sql` (`V1.1`, `V1.2`, … `V1.10`, `V1.11`) in `src/main/resources/db/migration`. `V1.1__init.sql` holds the full baseline schema; add later changes as new `V1.<n>` files; `spring.jpa.hibernate.ddl-auto: none`.
+- `Quote` and `Ratio` mirror the `FinInfoClient` response shapes as flat columns (upstream field names in camelCase, snake_case columns). Use explicit `@Column(name = ...)` where the camelCase → snake_case strategy would not split the name (`trailingPE`, `priceToSalesTrailing12Months`).
 - `open-in-view: false` — map entities to DTOs inside the service transaction.
 - pgvector: `Article.embedding` is a `FloatArray` with `@JdbcTypeCode(SqlTypes.VECTOR)` and `@Array(length = 768)`; the column is `vector(768)`.
 
@@ -40,7 +42,8 @@ Root package `io.github.luchiancode.theta_drift_api`:
 
 ## Domain naming
 
-- `ticker` is the canonical external identifier (DTO fields, entity fields, report map keys). `identifier`/`isin`/`wkn` stay internal to `Instrument`.
+- `ticker` is the canonical external identifier (DTO fields, entity fields, report map keys) and is unique on `Instrument`. `symbol` only appears in `clients/dtos` where it mirrors the `FinInfoClient` response.
+- Articles use the provider field names (`uuid` is mapped to `externalId`): `externalId`, `title`, `body`, `publisher`, `originalUrl`, `thumbnail`, `publishedAt`.
 
 ## Services & clients
 
@@ -59,8 +62,8 @@ Root package `io.github.luchiancode.theta_drift_api`:
 ## Configuration
 
 - `application.yaml` uses `${ENV:default}` placeholders and optionally imports `.env` (`optional:file:.env[.properties]`).
-- Provider config keys: `eulerpool`, `embedding`, `decision`, `fin-analysis-agent`, `articles`.
-- App binds `127.0.0.1:3060`; Postgres is `pgvector/pgvector:pg18` on `127.0.0.1:3061` (see `docker-compose.yaml`).
+- Provider settings (`FIN_INFO_BASE_URL`, `ARTICLE_SOURCE_*`, `EMBEDDING_*`, `DECISION_*`, `FIN_ANALYSIS_AGENT_BASE_URL`, `POLLING_ENABLED`) are not in `application.yaml`; they live in `.env` and are read directly as `@Value("\${ENV_NAME:default}")`.
+- App binds `127.0.0.1:3060`; Postgres is `pgvector/pgvector:pg18` on `127.0.0.1:4060` (see `docker-compose.yaml`).
 
 ## Tests
 

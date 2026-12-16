@@ -1,10 +1,12 @@
+name: theta-drift-api-v1
+
 services:
   db:
     image: pgvector/pgvector:pg18
     ports:
-      - "127.0.0.1:3061:5432"
+      - "127.0.0.1:4060:5432"
     environment:
-      POSTGRES_DB: theta_drift_api
+      POSTGRES_DB: theta_drift
       POSTGRES_USER: ${SPRING_DATASOURCE_USERNAME}
       POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
     volumes:

@@ -28,7 +28,7 @@ class RatingService(
     
     @Transactional(readOnly = true)
     fun getRatedArticles(limit: Int): List<RatedArticleDto> =
-        toRatedArticles(articleRepository.findByStatusOrderByPubDateDesc(PROCESSED, PageRequest.of(0, limit)))
+        toRatedArticles(articleRepository.findByStatusOrderByPublishedAtDesc(PROCESSED, PageRequest.of(0, limit)))
 
     @Transactional(readOnly = true)
     fun getRatedArticle(articleId: Long): RatedArticleDto {
@@ -52,9 +52,7 @@ class RatingService(
 
         val identifiedTickers = ratings.associateBy { it.ticker }
 
-        val instruments = instrumentRepository.findByTickerIn(identifiedTickers.keys)
-            .mapNotNull { instrument -> instrument.ticker?.let { it to instrument } }
-            .toMap()
+        val instruments = instrumentRepository.findByTickerIn(identifiedTickers.keys).associateBy { it.ticker }
 
         val rated = ratingRepository.findByArticleId(articleId).map { it.instrument.id }.toSet()
 

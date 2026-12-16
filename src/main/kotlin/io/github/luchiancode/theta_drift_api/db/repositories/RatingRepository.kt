@@ -13,5 +13,5 @@ interface RatingRepository : JpaRepository<Rating, Long> {
 
     // Eager join lazy article in one query to avoid N+1 selects
     @EntityGraph(attributePaths = ["article"])
-    fun findByInstrumentTickerIgnoreCaseOrderByArticlePubDateDesc(ticker: String): List<Rating>
+    fun findByInstrumentTickerIgnoreCaseOrderByArticlePublishedAtDesc(ticker: String): List<Rating>
 }
