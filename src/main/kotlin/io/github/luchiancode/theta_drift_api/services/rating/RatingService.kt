@@ -44,10 +44,9 @@ class RatingService(
         return articles.map { it.toRatedArticleDto(ratings[it.id].orEmpty()) }
     }
 
-    // TODO: LOCKING
     @Transactional
     fun saveRatings(articleId: Long, ratings: List<RatingDto>) {
-        val article = articleRepository.findByIdOrNull(articleId)
+        val article = articleRepository.findForUpdateById(articleId)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Article $articleId not found")
 
         val identifiedTickers = ratings.associateBy { it.ticker }
