@@ -5,12 +5,10 @@ import io.github.luchiancode.theta_drift_api.clients.dtos.QuoteDto
 import io.github.luchiancode.theta_drift_api.clients.dtos.RatiosDto
 import io.github.luchiancode.theta_drift_api.db.entities.AssetClass
 import java.net.http.HttpClient
-import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
 import org.springframework.boot.http.client.HttpClientSettings
 import org.springframework.stereotype.Component
-import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 
@@ -18,9 +16,8 @@ import org.springframework.web.client.body
 class FinInfoClient(
     builder: RestClient.Builder,
     settings: HttpClientSettings,
-    @param:Value("\${FIN_INFO_BASE_URL:http://127.0.0.1:5001}") baseUrl: String,
+    @param:Value("\${FIN_INFO_BASE_URL:}") baseUrl: String,
 ) {
-    private val logger = LoggerFactory.getLogger(javaClass)
     private val restClient: RestClient = builder.baseUrl(baseUrl.trimEnd('/'))
         .requestFactory(
 
@@ -31,31 +28,19 @@ class FinInfoClient(
         )
         .build()
 
-    fun getQuotes(tickers: List<String>): Map<String, QuoteDto> = try {
+    fun getQuotes(tickers: List<String>): Map<String, QuoteDto> =
         restClient.post()
             .uri("/quotes")
             .body(tickers)
             .retrieve()
             .body<Map<String, QuoteDto>>()
             .orEmpty()
-    } catch (e: HttpClientErrorException.NotFound) {
-        if (tickers.size == 1) {
-            logger.warn("No quote for {}", tickers.single())
-            emptyMap()
-        } else {
-            tickers.flatMap { getQuotes(listOf(it)).entries }.associate { it.toPair() }
-        }
-    }
 
-    fun getRatios(ticker: String): RatiosDto? = try {
+    fun getRatios(ticker: String): RatiosDto? =
         restClient.get()
             .uri("/ratios/{ticker}", ticker)
             .retrieve()
             .body<RatiosDto>()
-    } catch (e: HttpClientErrorException.NotFound) {
-        logger.warn("No ratios for {}", ticker)
-        null
-    }
 
     fun getInstruments(assetClass: AssetClass, offset: Int, limit: Int): InstrumentPageDto? =
         restClient.get()
