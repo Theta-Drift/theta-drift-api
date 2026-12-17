@@ -36,3 +36,9 @@ server:
   address: 127.0.0.1
   port: 3060
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+

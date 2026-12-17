@@ -8,7 +8,7 @@ description: Shared coding conventions and project structure rules for theta-dri
 ## Stack & build
 
 - Kotlin 2.4 / Spring Boot 4.2 / Java 25 toolchain, Gradle Kotlin DSL.
-- Starters: Data JPA, Web, Flyway, RestClient, Security, Validation, Spring AI MCP server (`spring-ai-starter-mcp-server-webmvc`), and `hibernate-vector` for pgvector.
+- Starters: Data JPA, Web, Actuator (Prometheus metrics at `/actuator/prometheus`), Flyway, RestClient, Security, Validation, Spring AI MCP server (`spring-ai-starter-mcp-server-webmvc`), and `hibernate-vector` for pgvector.
 - Upstream market data (quotes, ratios, instruments) comes from an external REST service via `clients/fininfo/FinInfoClient`.
 - Articles come from freenewsapi.io via `clients/articlesource/ArticleSourceClient` (list, then `/details` per item, `x-api-key` header). `ArticleService.getLatestArticles` fetches details only for unseen external ids, embeds, and saves. The provider's `uuid` is called `externalId` everywhere and is never sent to the fin agent. Never use the word "news" in code names; use "article".
 - JSON is Jackson 3 (`tools.jackson` + `jackson-module-kotlin`).
