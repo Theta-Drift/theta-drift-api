@@ -10,7 +10,7 @@ description: Shared coding conventions and project structure rules for theta-dri
 - Kotlin 2.4 / Spring Boot 4.2 / Java 25 toolchain, Gradle Kotlin DSL.
 - Starters: Data JPA, Web, Actuator (Prometheus metrics at `/actuator/prometheus`), Flyway, RestClient, Security, Validation, Spring AI MCP server (`spring-ai-starter-mcp-server-webmvc`), and `hibernate-vector` for pgvector.
 - Upstream market data (quotes, ratios, instruments) comes from an external REST service via `clients/fininfo/FinInfoClient`.
-- Articles come from the `news-aggregator` library through `ArticleAggregator.getLatestArticles()`, resolved from `mavenLocal()` (run `./gradlew publishToMavenLocal` in `news-aggregator` after changing it). `ArticleService.getLatestArticles` embeds and saves only unseen articles. `SourceArticle.id` is mapped to `externalId` in `ArticleMapper` and is never sent to the fin agent. Never use the word "news" in code names; use "article".
+- Articles come from the `news-aggregator` library through `ArticleAggregator.getLatestArticles()`, resolved from GitHub Packages (`Theta-Drift/news-aggregator`, credentials from `gpr.user` / `gpr.key` in `~/.gradle/gradle.properties`); to take a change, publish a new version of the library by pushing a `v*` tag there and bump the dependency version here. `ArticleService.getLatestArticles` embeds and saves only unseen articles. `SourceArticle.id` is mapped to `externalId` in `ArticleMapper` and is never sent to the fin agent. Never use the word "news" in code names; use "article".
 - JSON is Jackson 3 (`tools.jackson` + `jackson-module-kotlin`).
 
 ## Package layout

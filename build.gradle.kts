@@ -17,7 +17,12 @@ java {
 
 repositories {
 	mavenCentral()
-	mavenLocal {
+	maven {
+		url = uri("https://maven.pkg.github.com/Theta-Drift/news-aggregator")
+		credentials {
+			username = findProperty("gpr.user") as String? ?: System.getenv("GITHUB_ACTOR")
+			password = findProperty("gpr.key") as String? ?: System.getenv("GITHUB_TOKEN")
+		}
 		content { includeGroup("io.github.luchiancode") }
 	}
 }
@@ -25,7 +30,7 @@ repositories {
 extra["springAiVersion"] = "2.1.0"
 
 dependencies {
-	implementation("io.github.luchiancode:news-aggregator:0.0.1-SNAPSHOT")
+	implementation("io.github.luchiancode:news-aggregator:0.1.0")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.hibernate.orm:hibernate-vector")
 	implementation("org.springframework.boot:spring-boot-starter-web")
