@@ -45,5 +45,3 @@ out/
 
 ### Secrets ###
 .env
-
-.agents/skills/preferences

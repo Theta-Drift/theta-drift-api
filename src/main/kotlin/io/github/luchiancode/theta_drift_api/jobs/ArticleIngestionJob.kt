@@ -29,7 +29,6 @@ class ArticleIngestionJob(
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    // value visible by other threads
     @Volatile
     private var instruments: List<Instrument> = emptyList()
 

@@ -42,9 +42,6 @@ class MarketDataTools(
         @McpToolParam(description = "Maximum articles, defaults to 25", required = false) @Min(1) @Max(1000) limit: Int?,
     ): String = text(articleService.getArticles(limit ?: 25))
 
-    @McpTool(name = "get_latest_articles", description = "Fetch and save the latest articles.")
-    fun latestArticles(): String = text(articleService.getLatestArticles())
-
     @McpTool(name = "get_articles_for_ticker", description = "Get  articles by ticker.")
     fun tickerArticles(
         @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) ticker: String,

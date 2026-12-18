@@ -1,6 +1,7 @@
 package io.github.luchiancode.theta_drift_api.services.article
 
-import io.github.luchiancode.theta_drift_api.clients.articlesource.ArticleSourceClient
+import io.github.luchiancode.news_aggregator.aggregator.ArticleAggregator
+import io.github.luchiancode.news_aggregator.aggregator.SourceArticle
 import io.github.luchiancode.theta_drift_api.clients.embedding.EmbeddingClient
 import io.github.luchiancode.theta_drift_api.db.entities.Article
 import io.github.luchiancode.theta_drift_api.db.mappers.toEntity
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Service
 
 @Service
 class ArticleService(
-    private val articleSourceClient: ArticleSourceClient,
+    private val articleAggregator: ArticleAggregator,
     private val articleRepository: ArticleRepository,
     private val ratingRepository: RatingRepository,
     private val embeddingClient: EmbeddingClient,
@@ -22,26 +23,19 @@ class ArticleService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     fun getLatestArticles(): List<Article> {
-        val items = articleSourceClient.getLatestArticles().distinctBy { it.externalId }
-        val existing = articleRepository.findByExternalIdIn(items.map { it.externalId }).associateBy { it.externalId }
+        val articles = articleAggregator.getLatestArticles()
+        val existing = articleRepository.findByExternalIdIn(articles.map { it.id }).associateBy { it.externalId }
 
-        return items.mapNotNull { item -> existing[item.externalId] ?: fetchArticle(item.externalId) }
+        return articles.map { existing[it.id] ?: saveArticle(it) }
     }
 
-    private fun fetchArticle(externalId: String): Article? {
-        Thread.sleep(2_000)
-
-        val article = try {
-            articleSourceClient.getDetails(externalId)?.toEntity()
-        } catch (_: Exception) {
-            logger.warn("article fetch failed")
-            null
-        } ?: return null
+    private fun saveArticle(sourceArticle: SourceArticle): Article {
+        val article = sourceArticle.toEntity()
 
         article.embedding = try {
             embeddingClient.embed(listOf(article.title, article.body).joinToString("\n\n"))
         } catch (_: Exception) {
-            logger.warn("article failed embedding (externalId={})", externalId)
+            logger.warn("article failed embedding (externalId={})", article.externalId)
             null
         }
         return articleRepository.save(article)

@@ -10,7 +10,7 @@ description: Shared coding conventions and project structure rules for theta-dri
 - Kotlin 2.4 / Spring Boot 4.2 / Java 25 toolchain, Gradle Kotlin DSL.
 - Starters: Data JPA, Web, Actuator (Prometheus metrics at `/actuator/prometheus`), Flyway, RestClient, Security, Validation, Spring AI MCP server (`spring-ai-starter-mcp-server-webmvc`), and `hibernate-vector` for pgvector.
 - Upstream market data (quotes, ratios, instruments) comes from an external REST service via `clients/fininfo/FinInfoClient`.
-- Articles come from freenewsapi.io via `clients/articlesource/ArticleSourceClient` (list, then `/details` per item, `x-api-key` header). `ArticleService.getLatestArticles` fetches details only for unseen external ids, embeds, and saves. The provider's `uuid` is called `externalId` everywhere and is never sent to the fin agent. Never use the word "news" in code names; use "article".
+- Articles come from the `news-aggregator` library through `ArticleAggregator.getLatestArticles()`, resolved from `mavenLocal()` (run `./gradlew publishToMavenLocal` in `news-aggregator` after changing it). `ArticleService.getLatestArticles` embeds and saves only unseen articles. `SourceArticle.id` is mapped to `externalId` in `ArticleMapper` and is never sent to the fin agent. Never use the word "news" in code names; use "article".
 - JSON is Jackson 3 (`tools.jackson` + `jackson-module-kotlin`).
 
 ## Package layout
@@ -43,7 +43,7 @@ Root package `io.github.luchiancode.theta_drift_api`:
 ## Domain naming
 
 - `ticker` is the canonical external identifier (DTO fields, entity fields, report map keys) and is unique on `Instrument`. `symbol` only appears in `clients/dtos` where it mirrors the `FinInfoClient` response.
-- Articles use the provider field names (`uuid` is mapped to `externalId`): `externalId`, `title`, `body`, `publisher`, `originalUrl`, `thumbnail`, `publishedAt`.
+- Articles use these field names (`SourceArticle.id` is mapped to `externalId`): `externalId`, `title`, `body`, `publisher`, `originalUrl`, `thumbnail`, `publishedAt`.
 
 ## Services & clients
 
@@ -67,4 +67,4 @@ Root package `io.github.luchiancode.theta_drift_api`:
 
 ## Tests
 
-- `@SpringBootTest` with in-memory H2 (`src/test/resources/application.yaml`). There is no Postgres/pgvector test profile yet — see the open testing decision in `preferences`.
+- `@SpringBootTest` with in-memory H2 (`src/test/resources/application.yaml`). There is no Postgres/pgvector test profile yet.
