@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 // TODO: we need another controller that removes duplicate instruments then calls an LLM to generate a description for each one also embeds them.
+//  For the job:  each article gets embedded, searched against all instrument vectors, and the 96 closest instruments are sent to the decider as options in batches of 24.
 @RestController
 class InstrumentController(private val instrumentService: InstrumentService) {
     @GetMapping("/instruments/seed")
