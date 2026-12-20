@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
+// TODO: we need another controller that removes duplicate instruments then calls an LLM to generate a description for each one also embeds them.
 @RestController
 class InstrumentController(private val instrumentService: InstrumentService) {
     @GetMapping("/instruments/seed")
