@@ -1,11 +1,16 @@
 package io.github.luchiancode.theta_drift_api.db.repositories
 
+import io.github.luchiancode.theta_drift_api.db.entities.AssetClass
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.transaction.annotation.Transactional
 
 interface InstrumentRepository : JpaRepository<Instrument, Long> {
     fun findByTickerIn(tickers: Collection<String>): List<Instrument>
+
+    fun findByAssetClass(assetClass: AssetClass): List<Instrument>
+
+    fun findByDescriptionIsNullOrderByTickerAsc(): List<Instrument>
 
     @Transactional
     fun upsertAll(instruments: List<Instrument>) {
@@ -21,6 +26,7 @@ interface InstrumentRepository : JpaRepository<Instrument, Long> {
                     aliases = it.aliases,
                     exchange = it.exchange,
                     currency = it.currency,
+                    description = it.description,
                 )
             },
         )

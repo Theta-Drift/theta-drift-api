@@ -15,7 +15,7 @@ import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 
-object InstrumentsSeededEvent
+object InstrumentsAlteredEvent
 
 @Component
 @ConditionalOnProperty(name = ["POLLING_ENABLED"], havingValue = "true")
@@ -33,7 +33,7 @@ class ArticleIngestionJob(
     private var instruments: List<Instrument> = emptyList()
 
     @PostConstruct
-    @EventListener(InstrumentsSeededEvent::class)
+    @EventListener(InstrumentsAlteredEvent::class)
     fun reloadInstruments() {
         instruments = instrumentRepository.findAll()
     }

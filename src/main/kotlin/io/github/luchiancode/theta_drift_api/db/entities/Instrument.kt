@@ -27,6 +27,7 @@ class Instrument(
     @JdbcTypeCode(SqlTypes.ARRAY) val aliases: List<String> = emptyList(),
     val exchange: String? = null,
     val currency: String? = null,
+    var description: String? = null,
     @get:JsonIgnore
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )
