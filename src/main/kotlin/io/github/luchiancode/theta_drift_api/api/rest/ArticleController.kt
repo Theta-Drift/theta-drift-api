@@ -36,7 +36,7 @@ class ArticleController(
     @GetMapping("/tickers/{ticker}/articles")
     fun tickerArticles(
         @PathVariable @Pattern(regexp = TICKER_PATTERN) ticker: String,
-    ) = articleService.getArticlesForTicker(normalizeTicker(ticker))
+    ) = ratingService.getArticlesForTicker(normalizeTicker(ticker))
 
     @GetMapping("/articles/rated")
     fun getRatedArticles(@RequestParam(defaultValue = "50") @Min(1) @Max(200) limit: Int) =

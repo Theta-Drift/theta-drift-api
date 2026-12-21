@@ -5,6 +5,7 @@ import io.github.luchiancode.theta_drift_api.api.normalizeQuoteTickers
 import io.github.luchiancode.theta_drift_api.api.normalizeTicker
 import io.github.luchiancode.theta_drift_api.services.article.ArticleService
 import io.github.luchiancode.theta_drift_api.services.fundamentals.FundamentalsService
+import io.github.luchiancode.theta_drift_api.services.rating.RatingService
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
@@ -22,6 +23,7 @@ import tools.jackson.databind.json.JsonMapper
 class MarketDataTools(
     private val fundamentalsService: FundamentalsService,
     private val articleService: ArticleService,
+    private val ratingService: RatingService,
     private val jsonMapper: JsonMapper,
 ) {
 
@@ -45,7 +47,7 @@ class MarketDataTools(
     @McpTool(name = "get_articles_for_ticker", description = "Get  articles by ticker.")
     fun tickerArticles(
         @McpToolParam(description = "Stock ticker") @Pattern(regexp = TICKER_PATTERN) ticker: String,
-    ): String = text(articleService.getArticlesForTicker(normalizeTicker(ticker)))
+    ): String = text(ratingService.getArticlesForTicker(normalizeTicker(ticker)))
 
     @McpTool(
         name = "search_articles",

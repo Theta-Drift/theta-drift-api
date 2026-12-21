@@ -4,9 +4,8 @@ import io.github.luchiancode.theta_drift_api.clients.decision.DecisionClient
 import io.github.luchiancode.theta_drift_api.clients.finanalysis.FinAnalysisAgentClient
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.*
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument
-import io.github.luchiancode.theta_drift_api.db.repositories.ArticleRepository
-import io.github.luchiancode.theta_drift_api.db.repositories.InstrumentRepository
 import io.github.luchiancode.theta_drift_api.services.article.ArticleService
+import io.github.luchiancode.theta_drift_api.services.instrument.InstrumentService
 import io.github.luchiancode.theta_drift_api.services.report.ReportService
 import jakarta.annotation.PostConstruct
 import org.slf4j.LoggerFactory
@@ -21,8 +20,7 @@ object InstrumentsAlteredEvent
 @ConditionalOnProperty(name = ["POLLING_ENABLED"], havingValue = "true")
 class ArticleIngestionJob(
     private val articleService: ArticleService,
-    private val articleRepository: ArticleRepository,
-    private val instrumentRepository: InstrumentRepository,
+    private val instrumentService: InstrumentService,
     private val decisionClient: DecisionClient,
     private val reportService: ReportService,
     private val finAnalysisAgentClient: FinAnalysisAgentClient,
@@ -35,7 +33,7 @@ class ArticleIngestionJob(
     @PostConstruct
     @EventListener(InstrumentsAlteredEvent::class)
     fun reloadInstruments() {
-        instruments = instrumentRepository.findAll()
+        instruments = instrumentService.findAll()
     }
 
     @Scheduled(fixedDelay = 60_000, initialDelay = 10_000)
@@ -65,7 +63,7 @@ class ArticleIngestionJob(
                     logger.warn("Article {} failed: {}", article.id, e.message, e)
                     FAILED
                 }
-                articleRepository.save(article)
+                articleService.save(article)
             }
     }
 }

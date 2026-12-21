@@ -4,14 +4,12 @@ import io.github.luchiancode.theta_drift_api.api.dtos.RatingDto
 import io.github.luchiancode.theta_drift_api.db.entities.Article
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.PROCESSED
 import io.github.luchiancode.theta_drift_api.db.entities.Rating
-import io.github.luchiancode.theta_drift_api.db.repositories.ArticleRepository
-import io.github.luchiancode.theta_drift_api.db.repositories.InstrumentRepository
 import io.github.luchiancode.theta_drift_api.db.repositories.RatingRepository
+import io.github.luchiancode.theta_drift_api.services.article.ArticleService
 import io.github.luchiancode.theta_drift_api.services.dtos.RatedArticleDto
+import io.github.luchiancode.theta_drift_api.services.instrument.InstrumentService
 import io.github.luchiancode.theta_drift_api.services.mappers.toRatedArticleDto
 import org.slf4j.LoggerFactory
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -19,20 +17,25 @@ import org.springframework.web.server.ResponseStatusException
 
 @Service
 class RatingService(
-    private val articleRepository: ArticleRepository,
-    private val instrumentRepository: InstrumentRepository,
+    private val articleService: ArticleService,
+    private val instrumentService: InstrumentService,
     private val ratingRepository: RatingRepository,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    
+    @Transactional(readOnly = true)
+    fun getArticlesForTicker(ticker: String): List<Article> =
+        ratingRepository.findByInstrumentTickerIgnoreCaseOrderByArticlePublishedAtDesc(ticker)
+            .map { it.article }
+            .distinctBy { it.id }
+
     @Transactional(readOnly = true)
     fun getRatedArticles(limit: Int): List<RatedArticleDto> =
-        toRatedArticles(articleRepository.findByStatusOrderByPublishedAtDesc(PROCESSED, PageRequest.of(0, limit)))
+        toRatedArticles(articleService.findByStatus(PROCESSED, limit))
 
     @Transactional(readOnly = true)
     fun getRatedArticle(articleId: Long): RatedArticleDto {
-        val article = articleRepository.findByIdOrNull(articleId)
+        val article = articleService.findById(articleId)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Article $articleId not found")
         return toRatedArticles(listOf(article)).single()
     }
@@ -46,12 +49,12 @@ class RatingService(
 
     @Transactional
     fun saveRatings(articleId: Long, ratings: List<RatingDto>) {
-        val article = articleRepository.findForUpdateById(articleId)
+        val article = articleService.findForUpdateById(articleId)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Article $articleId not found")
 
         val identifiedTickers = ratings.associateBy { it.ticker }
 
-        val instruments = instrumentRepository.findByTickerIn(identifiedTickers.keys).associateBy { it.ticker }
+        val instruments = instrumentService.findByTickerIn(identifiedTickers.keys).associateBy { it.ticker }
 
         val rated = ratingRepository.findByArticleId(articleId).map { it.instrument.id }.toSet()
 

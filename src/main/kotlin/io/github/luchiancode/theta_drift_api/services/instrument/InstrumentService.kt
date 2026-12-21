@@ -9,6 +9,12 @@ import org.springframework.stereotype.Service
 class InstrumentService(
     private val instrumentRepository: InstrumentRepository,
 ) {
+    fun findAll(): List<Instrument> =
+        instrumentRepository.findAll()
+
+    fun findByTickerIn(tickers: Collection<String>): List<Instrument> =
+        instrumentRepository.findByTickerIn(tickers)
+
     fun findByAssetClass(assetClass: AssetClass): List<Instrument> =
         instrumentRepository.findByAssetClass(assetClass)
 

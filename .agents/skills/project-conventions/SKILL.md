@@ -48,6 +48,7 @@ Root package `io.github.luchiancode.theta_drift_api`:
 ## Services & clients
 
 - Services are `@Service` classes with constructor injection (use `@param:` on constructor `@Value` / `@Qualifier`); controllers stay thin and delegate.
+- Each service owns and imports only its own repository — never inject another entity's repository into a service, job, or step; cross-domain reads and writes go through the owning service.
 - Outbound HTTP uses `RestClient` built from `RestClient.Builder` with `.baseUrl(...)` from config; `setBearerAuth(...)` when an API key is configured.
 - Connect/read timeouts are global (`spring.http.clients` in `application.yaml`).
 - Logging via `LoggerFactory.getLogger(javaClass)`.
@@ -62,7 +63,7 @@ Root package `io.github.luchiancode.theta_drift_api`:
 ## Configuration
 
 - `application.yaml` uses `${ENV:default}` placeholders and optionally imports `.env` (`optional:file:.env[.properties]`).
-- Provider settings (`FIN_INFO_BASE_URL`, `ARTICLE_SOURCE_*`, `EMBEDDING_*`, `DECISION_*`, `FIN_ANALYSIS_AGENT_BASE_URL`, `POLLING_ENABLED`) are not in `application.yaml`; they live in `.env` and are read directly as `@Value("\${ENV_NAME:default}")`.
+- Provider settings (`FIN_INFO_BASE_URL`, `ARTICLE_SOURCE_*`, `EMBEDDING_*`, `DECISION_*`, `LLM_*`, `FIN_ANALYSIS_AGENT_BASE_URL`, `POLLING_ENABLED`) are not in `application.yaml`; they live in `.env` and are read directly as `@Value("\${ENV_NAME:default}")`.
 - App binds `127.0.0.1:3060`; Postgres is `pgvector/pgvector:pg18` on `127.0.0.1:4060` (see `docker-compose.yaml`).
 
 ## Tests
