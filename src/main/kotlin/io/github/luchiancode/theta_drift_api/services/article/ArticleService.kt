@@ -1,7 +1,6 @@
 package io.github.luchiancode.theta_drift_api.services.article
 
 import io.github.luchiancode.news_aggregator.aggregator.ArticleAggregator
-import io.github.luchiancode.news_aggregator.aggregator.SourceArticle
 import io.github.luchiancode.theta_drift_api.clients.embedding.EmbeddingClient
 import io.github.luchiancode.theta_drift_api.db.entities.Article
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus
@@ -26,19 +25,16 @@ class ArticleService(
         val articles = articleAggregator.getLatestArticles()
         val existing = articleRepository.findByExternalIdIn(articles.map { it.id }).associateBy { it.externalId }
 
-        return articles.map { existing[it.id] ?: saveArticle(it) }
-    }
+        return articles.mapNotNull { sourceArticle ->
+            existing[sourceArticle.id] ?: try {
+                val embedding = embeddingClient.embed(listOf(sourceArticle.title, sourceArticle.body.orEmpty()).joinToString("\n\n"))
 
-    private fun saveArticle(sourceArticle: SourceArticle): Article {
-        val article = sourceArticle.toEntity()
-
-        article.embedding = try {
-            embeddingClient.embed(listOf(article.title, article.body).joinToString("\n\n"))
-        } catch (_: Exception) {
-            logger.warn("article failed embedding (externalId={})", article.externalId)
-            null
+                articleRepository.save(sourceArticle.toEntity(embedding))
+            } catch (_: Exception) {
+                logger.warn("article failed embedding (externalId={})", sourceArticle.id)
+                null
+            }
         }
-        return articleRepository.save(article)
     }
 
     fun save(article: Article): Article =

@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import org.hibernate.annotations.Array
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
 
@@ -28,6 +29,10 @@ class Instrument(
     val exchange: String? = null,
     val currency: String? = null,
     var description: String? = null,
+    @get:JsonIgnore
+    @JdbcTypeCode(SqlTypes.VECTOR)
+    @Array(length = 768)
+    var embedding: FloatArray? = null,
     @get:JsonIgnore
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )

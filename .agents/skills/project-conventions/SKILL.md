@@ -10,7 +10,7 @@ description: Shared coding conventions and project structure rules for theta-dri
 - Kotlin 2.4 / Spring Boot 4.2 / Java 25 toolchain, Gradle Kotlin DSL.
 - Starters: Data JPA, Web, Actuator (Prometheus metrics at `/actuator/prometheus`), Flyway, RestClient, Security, Validation, Spring AI MCP server (`spring-ai-starter-mcp-server-webmvc`), and `hibernate-vector` for pgvector.
 - Upstream market data (quotes, ratios, instruments) comes from an external REST service via `clients/fininfo/FinInfoClient`.
-- Articles come from the `news-aggregator` library through `ArticleAggregator.getLatestArticles()`, resolved from GitHub Packages (`Theta-Drift/news-aggregator`, credentials from `gpr.user` / `gpr.key` in `~/.gradle/gradle.properties`); to take a change, publish a new version of the library by pushing a `v*` tag there and bump the dependency version here. `ArticleService.getLatestArticles` embeds and saves only unseen articles. `SourceArticle.id` is mapped to `externalId` in `ArticleMapper` and is never sent to the fin agent. Never use the word "news" in code names; use "article".
+- Articles come from the `news-aggregator` library through `ArticleAggregator.getLatestArticles()`, resolved from GitHub Packages (`Theta-Drift/news-aggregator`, credentials from `gpr.user` / `gpr.key` in `~/.gradle/gradle.properties`); to take a change, publish a new version of the library by pushing a `v*` tag there and bump the dependency version here. `ArticleService.getLatestArticles` embeds and saves only unseen articles; an article whose embedding fails is not saved or returned, so it is retried on the next poll. `SourceArticle.id` is mapped to `externalId` in `ArticleMapper` and is never sent to the fin agent. Never use the word "news" in code names; use "article".
 - JSON is Jackson 3 (`tools.jackson` + `jackson-module-kotlin`).
 
 ## Package layout
@@ -33,6 +33,8 @@ Root package `io.github.luchiancode.theta_drift_api`:
 - `Quote` and `Ratio` mirror the `FinInfoClient` response shapes as flat columns (upstream field names in camelCase, snake_case columns). Use explicit `@Column(name = ...)` where the camelCase → snake_case strategy would not split the name (`trailingPE`, `priceToSalesTrailing12Months`).
 - `open-in-view: false` — map entities to DTOs inside the service transaction.
 - pgvector: `Article.embedding` is a `FloatArray` with `@JdbcTypeCode(SqlTypes.VECTOR)` and `@Array(length = 768)`; the column is `vector(768)`.
+- `Instrument.embedding` is the embedding of `description`, with the same mapping, loaded eagerly (no bytecode enhancement in this build, so `@Basic(fetch = LAZY)` would be ignored).
+- `ArticleIngestionJob` picks decider candidates per article with `InstrumentService.findClosestTo` (pgvector `cosine_distance`, top 150), then `DecisionClient` asks in batches of 25 + `none`, using each instrument's description as the option text.
 
 ## Entities vs DTOs
 

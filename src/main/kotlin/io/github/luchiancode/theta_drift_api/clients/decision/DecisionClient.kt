@@ -3,17 +3,22 @@ package io.github.luchiancode.theta_drift_api.clients.decision
 import io.github.luchiancode.theta_drift_api.clients.dtos.SelectedInstrumentsDto
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 
 @Component
 class DecisionClient(
-    @param:Qualifier("decisionRestClient") private val restClient: RestClient,
+    builder: RestClient.Builder,
+    @param:Value("\${DECISION_BASE_URL:}") baseUrl: String,
+    @param:Value("\${DECISION_API_KEY:}") apiKey: String,
     @param:Value("\${DECISION_MODEL:}") private val model: String,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    private val restClient: RestClient = builder.baseUrl(baseUrl.trimEnd('/'))
+        .defaultHeaders { if (apiKey.isNotBlank()) it.setBearerAuth(apiKey) }
+        .build()
 
     fun filterRelevantInstruments(
         title: String,
@@ -22,8 +27,8 @@ class DecisionClient(
     ): List<Instrument> {
         val state = "$title\n\n$body"
 
-        return instruments.chunked(254).flatMap { batch ->
-            val criteria = batch.associate { it.ticker to (it.name) } +
+        return instruments.chunked(25).flatMap { batch ->
+            val criteria = batch.associate { it.ticker to it.description.orEmpty() } +
                     ("none" to "None of these assets are relevant")
 
             val questions = mapOf(

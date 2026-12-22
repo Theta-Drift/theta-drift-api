@@ -2,14 +2,14 @@ package io.github.luchiancode.theta_drift_api.api.rest
 
 import io.github.luchiancode.theta_drift_api.db.entities.AssetClass
 import io.github.luchiancode.theta_drift_api.services.dataprep.DataPrepService
+import io.github.luchiancode.theta_drift_api.services.dataprep.ProcessStep
 import jakarta.validation.constraints.Min
+import jakarta.validation.constraints.Pattern
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 // TODO: Gate these endpoints by user role once authentication/authorization is in place.
-// TODO: Also embed each instrument description; for the job, each article gets embedded, searched against all
-//  instrument vectors, and the 150 closest instruments are sent to the decider in 6 batches of 25 + 1 "none" (26 options per batch, 156 total slots).
 @RestController
 class DataPrepController(private val dataPrepService: DataPrepService) {
 
@@ -20,5 +20,7 @@ class DataPrepController(private val dataPrepService: DataPrepService) {
     ) = dataPrepService.seedInstruments(assetClass, limit)
 
     @GetMapping("/data-prep/process")
-    fun processInstruments() = dataPrepService.processInstruments()
+    fun processInstruments(
+        @RequestParam @Pattern(regexp = "dedupe|enhance|embed|all") step: String,
+    ) = dataPrepService.processInstruments(ProcessStep.valueOf(step.uppercase()))
 }

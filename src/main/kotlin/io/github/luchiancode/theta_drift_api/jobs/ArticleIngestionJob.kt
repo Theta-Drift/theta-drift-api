@@ -3,18 +3,13 @@ package io.github.luchiancode.theta_drift_api.jobs
 import io.github.luchiancode.theta_drift_api.clients.decision.DecisionClient
 import io.github.luchiancode.theta_drift_api.clients.finanalysis.FinAnalysisAgentClient
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.*
-import io.github.luchiancode.theta_drift_api.db.entities.Instrument
 import io.github.luchiancode.theta_drift_api.services.article.ArticleService
 import io.github.luchiancode.theta_drift_api.services.instrument.InstrumentService
 import io.github.luchiancode.theta_drift_api.services.report.ReportService
-import jakarta.annotation.PostConstruct
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
-
-object InstrumentsAlteredEvent
 
 @Component
 @ConditionalOnProperty(name = ["POLLING_ENABLED"], havingValue = "true")
@@ -27,18 +22,9 @@ class ArticleIngestionJob(
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    @Volatile
-    private var instruments: List<Instrument> = emptyList()
-
-    @PostConstruct
-    @EventListener(InstrumentsAlteredEvent::class)
-    fun reloadInstruments() {
-        instruments = instrumentService.findAll()
-    }
-
     @Scheduled(fixedDelay = 60_000, initialDelay = 10_000)
     fun pollLatestArticles() {
-        val instruments = instruments.ifEmpty { return }
+        if (!instrumentService.hasEmbeddings()) return
 
         logger.info("Polling")
 
@@ -46,12 +32,14 @@ class ArticleIngestionJob(
             .filter { it.status == PENDING }
             .forEach { article ->
                 article.status = try {
-                    val relevant = decisionClient.filterRelevantInstruments(article.title, article.body, instruments)
+                    val candidates = instrumentService.findClosestTo(article.embedding)
+                    val relevant = decisionClient.filterRelevantInstruments(article.title, article.body, candidates)
+
                     if (relevant.isEmpty()) {
                         NO_OP
                     } else {
                         val report = reportService.buildReport(relevant)
-                        
+
                         finAnalysisAgentClient.rate(article, relevant, report).also {
                             check(it?.path("status")?.asString() == "received") {
                                 "Article ${article.id} did not reach the agent"

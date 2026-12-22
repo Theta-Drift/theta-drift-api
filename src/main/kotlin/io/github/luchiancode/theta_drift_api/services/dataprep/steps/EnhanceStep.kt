@@ -13,7 +13,7 @@ class EnhanceStep(
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    private companion object {
+    companion object {
         const val UNKNOWN_DESCRIPTION = "UNKNOWN"
     }
 

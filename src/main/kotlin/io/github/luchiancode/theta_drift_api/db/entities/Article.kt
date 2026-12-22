@@ -40,7 +40,8 @@ class Article(
     @get:JsonIgnore
     @JdbcTypeCode(SqlTypes.VECTOR)
     @Array(length = 768)
-    var embedding: FloatArray? = null,
+    @Column(nullable = false)
+    val embedding: FloatArray,
     @get:JsonIgnore
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )
