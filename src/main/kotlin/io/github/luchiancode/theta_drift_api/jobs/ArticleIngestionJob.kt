@@ -1,7 +1,7 @@
 package io.github.luchiancode.theta_drift_api.jobs
 
-import io.github.luchiancode.theta_drift_api.clients.decision.DecisionClient
-import io.github.luchiancode.theta_drift_api.clients.finanalysis.FinAnalysisAgentClient
+import io.github.luchiancode.theta_drift_api.clients.DecisionClient
+import io.github.luchiancode.theta_drift_api.clients.FinAnalysisAgentClient
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.*
 import io.github.luchiancode.theta_drift_api.services.ArticleService
 import io.github.luchiancode.theta_drift_api.services.InstrumentService

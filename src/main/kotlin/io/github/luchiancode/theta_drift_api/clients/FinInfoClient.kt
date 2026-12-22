@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.clients.fininfo
+package io.github.luchiancode.theta_drift_api.clients
 
 import io.github.luchiancode.theta_drift_api.clients.dtos.InstrumentPageDto
 import io.github.luchiancode.theta_drift_api.clients.dtos.QuoteDto

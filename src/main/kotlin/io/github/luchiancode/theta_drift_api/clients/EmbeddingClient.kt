@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.clients.embedding
+package io.github.luchiancode.theta_drift_api.clients
 
 import io.github.luchiancode.theta_drift_api.clients.dtos.EmbeddingResponseDto
 import org.springframework.beans.factory.annotation.Value

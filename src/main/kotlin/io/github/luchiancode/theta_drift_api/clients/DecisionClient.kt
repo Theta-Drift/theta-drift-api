@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.clients.decision
+package io.github.luchiancode.theta_drift_api.clients
 
 import io.github.luchiancode.theta_drift_api.clients.dtos.SelectedInstrumentsDto
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument

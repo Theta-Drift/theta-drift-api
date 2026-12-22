@@ -1,7 +1,7 @@
 package io.github.luchiancode.theta_drift_api.services
 
 import io.github.luchiancode.news_aggregator.aggregator.ArticleAggregator
-import io.github.luchiancode.theta_drift_api.clients.embedding.EmbeddingClient
+import io.github.luchiancode.theta_drift_api.clients.EmbeddingClient
 import io.github.luchiancode.theta_drift_api.db.entities.Article
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus
 import io.github.luchiancode.theta_drift_api.db.mappers.toEntity

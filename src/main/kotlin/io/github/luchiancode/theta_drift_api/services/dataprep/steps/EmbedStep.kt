@@ -1,6 +1,6 @@
 package io.github.luchiancode.theta_drift_api.services.dataprep.steps
 
-import io.github.luchiancode.theta_drift_api.clients.embedding.EmbeddingClient
+import io.github.luchiancode.theta_drift_api.clients.EmbeddingClient
 import io.github.luchiancode.theta_drift_api.services.InstrumentService
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component

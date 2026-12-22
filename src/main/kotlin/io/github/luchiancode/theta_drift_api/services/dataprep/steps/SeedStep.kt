@@ -1,6 +1,6 @@
 package io.github.luchiancode.theta_drift_api.services.dataprep.steps
 
-import io.github.luchiancode.theta_drift_api.clients.fininfo.FinInfoClient
+import io.github.luchiancode.theta_drift_api.clients.FinInfoClient
 import io.github.luchiancode.theta_drift_api.db.entities.AssetClass
 import io.github.luchiancode.theta_drift_api.db.mappers.toEntity
 import io.github.luchiancode.theta_drift_api.services.InstrumentService

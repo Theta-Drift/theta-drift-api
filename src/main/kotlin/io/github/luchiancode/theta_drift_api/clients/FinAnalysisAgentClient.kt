@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.clients.finanalysis
+package io.github.luchiancode.theta_drift_api.clients
 
 import io.github.luchiancode.theta_drift_api.db.entities.Article
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument

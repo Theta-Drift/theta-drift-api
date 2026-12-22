@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.clients.llm
+package io.github.luchiancode.theta_drift_api.clients
 
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.MediaType
