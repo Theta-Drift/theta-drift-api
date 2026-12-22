@@ -30,6 +30,7 @@ class DataPrepService(
         fun runIfSelected(selected: ProcessStep, key: String, execute: () -> Map<String, Int>) {
             if (step == selected || step == ProcessStep.ALL) put(key, execute())
         }
+
         runIfSelected(ProcessStep.DEDUPE, "dedupe", dedupeStep::execute)
         runIfSelected(ProcessStep.ENHANCE, "enhance", enhanceStep::execute)
         runIfSelected(ProcessStep.EMBED, "embed", embedStep::execute)

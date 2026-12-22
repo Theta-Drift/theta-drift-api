@@ -4,7 +4,7 @@ import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
 import io.github.luchiancode.theta_drift_api.api.dtos.RatingDto
 import io.github.luchiancode.theta_drift_api.api.normalizeTicker
 import io.github.luchiancode.theta_drift_api.services.ArticleService
-import io.github.luchiancode.theta_drift_api.services.RatedArticleService
+import io.github.luchiancode.theta_drift_api.services.RatingArticleService
 import io.github.luchiancode.theta_drift_api.services.RatingService
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController
 class ArticleController(
     private val articleService: ArticleService,
     private val ratingService: RatingService,
-    private val ratedArticleService: RatedArticleService,
+    private val ratingArticleService: RatingArticleService,
 ) {
     @GetMapping("/articles/search")
     fun searchArticles(
@@ -40,17 +40,19 @@ class ArticleController(
         @PathVariable @Pattern(regexp = TICKER_PATTERN) ticker: String,
     ) = ratingService.getArticlesForTicker(normalizeTicker(ticker))
 
+    // UI
     @GetMapping("/articles/rated")
     fun getRatedArticles(@RequestParam(defaultValue = "50") @Min(1) @Max(200) limit: Int) =
-        ratedArticleService.getRatedArticles(limit)
+        ratingArticleService.getRatedArticles(limit)
 
+    // UI
     @GetMapping("/articles/{articleId}/ratings")
-    fun getRatedArticle(@PathVariable articleId: Long) = ratingService.getRatedArticle(articleId)
+    fun getRatedArticle(@PathVariable articleId: Long) = ratingArticleService.getRatedArticle(articleId)
 
     @PostMapping("/articles/{articleId}/ratings")
     @ResponseStatus(HttpStatus.CREATED)
     fun saveRatings(
         @PathVariable articleId: Long,
         @RequestBody @NotEmpty ratings: List<@Valid RatingDto>,
-    ) = ratingService.saveRatings(articleId, ratings)
+    ) = ratingArticleService.saveRatings(articleId, ratings)
 }

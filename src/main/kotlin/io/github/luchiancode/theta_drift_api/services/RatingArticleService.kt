@@ -1,0 +1,61 @@
+package io.github.luchiancode.theta_drift_api.services
+
+import io.github.luchiancode.theta_drift_api.api.dtos.RatingDto
+import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.PROCESSED
+import io.github.luchiancode.theta_drift_api.db.entities.Rating
+import io.github.luchiancode.theta_drift_api.services.dtos.RatedArticleDto
+import io.github.luchiancode.theta_drift_api.services.dtos.mappers.toRatedArticleDto
+import io.github.luchiancode.theta_drift_api.services.dtos.mappers.toRatedArticles
+import org.slf4j.LoggerFactory
+import org.springframework.http.HttpStatus
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.server.ResponseStatusException
+
+@Service
+class RatingArticleService(
+    private val articleService: ArticleService,
+    private val instrumentService: InstrumentService,
+    private val ratingService: RatingService,
+) {
+    private val logger = LoggerFactory.getLogger(javaClass)
+
+    // UI
+    @Transactional(readOnly = true)
+    fun getRatedArticles(limit: Int): List<RatedArticleDto> {
+        val articles = articleService.findByStatus(PROCESSED, limit)
+        val ratings = ratingService.findByArticleIds(articles.mapNotNull { it.id })
+
+        return articles.toRatedArticles(ratings)
+    }
+
+    // UI
+    @Transactional(readOnly = true)
+    fun getRatedArticle(articleId: Long): RatedArticleDto {
+        val article = articleService.findById(articleId)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Article $articleId not found")
+        return article.toRatedArticleDto(ratingService.findByArticleIds(listOf(articleId)))
+    }
+
+    @Transactional
+    fun saveRatings(articleId: Long, ratings: List<RatingDto>) {
+        val article = articleService.findForUpdateById(articleId)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Article $articleId not found")
+
+        val identifiedTickers = ratings.associateBy { it.ticker }
+
+        val instruments = instrumentService.findByTickerIn(identifiedTickers.keys).associateBy { it.ticker }
+
+        val rated = ratingService.findByArticleId(articleId).map { it.instrument.id }.toSet()
+
+        // splits into two lists: tickers with the article already rated and new tickers
+        val (conflicts, new) = identifiedTickers.values.partition { instruments.getValue(it.ticker).id in rated }
+
+        conflicts.forEach { logger.error("Article {} already has a rating for {}", articleId, it.ticker) }
+
+        ratingService.saveAll(
+            new.map { Rating(article, instruments.getValue(it.ticker), it.score, it.confidence, it.explanation) },
+        )
+        article.status = PROCESSED
+    }
+}

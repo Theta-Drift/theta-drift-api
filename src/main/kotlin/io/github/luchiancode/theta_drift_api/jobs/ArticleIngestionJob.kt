@@ -4,8 +4,8 @@ import io.github.luchiancode.theta_drift_api.clients.DecisionClient
 import io.github.luchiancode.theta_drift_api.clients.FinAnalysisAgentClient
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.*
 import io.github.luchiancode.theta_drift_api.services.ArticleService
+import io.github.luchiancode.theta_drift_api.services.FundamentalsService
 import io.github.luchiancode.theta_drift_api.services.InstrumentService
-import io.github.luchiancode.theta_drift_api.services.ReportService
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.scheduling.annotation.Scheduled
@@ -17,7 +17,7 @@ class ArticleIngestionJob(
     private val articleService: ArticleService,
     private val instrumentService: InstrumentService,
     private val decisionClient: DecisionClient,
-    private val reportService: ReportService,
+    private val fundamentalsService: FundamentalsService,
     private val finAnalysisAgentClient: FinAnalysisAgentClient,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -38,7 +38,7 @@ class ArticleIngestionJob(
                     if (relevant.isEmpty()) {
                         NO_OP
                     } else {
-                        val report = reportService.buildReport(relevant)
+                        val report = fundamentalsService.buildReport(relevant)
 
                         finAnalysisAgentClient.rate(article, relevant, report).also {
                             check(it?.path("status")?.asString() == "received") {
