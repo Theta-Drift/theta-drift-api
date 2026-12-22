@@ -3,9 +3,9 @@ package io.github.luchiancode.theta_drift_api.api.mcp
 import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
 import io.github.luchiancode.theta_drift_api.api.normalizeQuoteTickers
 import io.github.luchiancode.theta_drift_api.api.normalizeTicker
-import io.github.luchiancode.theta_drift_api.services.article.ArticleService
-import io.github.luchiancode.theta_drift_api.services.fundamentals.FundamentalsService
-import io.github.luchiancode.theta_drift_api.services.rating.RatingService
+import io.github.luchiancode.theta_drift_api.services.ArticleService
+import io.github.luchiancode.theta_drift_api.services.FundamentalsService
+import io.github.luchiancode.theta_drift_api.services.RatingService
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank

@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.services.instrument
+package io.github.luchiancode.theta_drift_api.services
 
 import io.github.luchiancode.theta_drift_api.db.entities.AssetClass
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument

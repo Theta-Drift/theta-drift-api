@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.services.article
+package io.github.luchiancode.theta_drift_api.services
 
 import io.github.luchiancode.news_aggregator.aggregator.ArticleAggregator
 import io.github.luchiancode.theta_drift_api.clients.embedding.EmbeddingClient

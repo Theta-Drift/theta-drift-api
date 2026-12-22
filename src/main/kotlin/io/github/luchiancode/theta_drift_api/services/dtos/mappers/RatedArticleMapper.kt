@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.services.mappers
+package io.github.luchiancode.theta_drift_api.services.dtos.mappers
 
 import io.github.luchiancode.theta_drift_api.db.entities.Article
 import io.github.luchiancode.theta_drift_api.db.entities.Rating
@@ -24,3 +24,8 @@ fun Rating.toRatedAssetDto() = RatedAssetDto(
     confidence = confidence,
     explanation = explanation,
 )
+
+fun List<Article>.toRatedArticles(ratings: List<Rating>): List<RatedArticleDto> {
+    val ratingsByArticleId = ratings.groupBy { it.article.id }
+    return map { it.toRatedArticleDto(ratingsByArticleId[it.id].orEmpty()) }
+}

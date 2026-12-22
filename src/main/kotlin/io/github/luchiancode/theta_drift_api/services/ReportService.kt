@@ -1,12 +1,10 @@
-package io.github.luchiancode.theta_drift_api.services.report
+package io.github.luchiancode.theta_drift_api.services
 
 import io.github.luchiancode.theta_drift_api.api.normalizeTicker
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument
 import io.github.luchiancode.theta_drift_api.db.entities.Ohlcv
 import io.github.luchiancode.theta_drift_api.db.entities.Quote
 import io.github.luchiancode.theta_drift_api.db.entities.Ratio
-import io.github.luchiancode.theta_drift_api.services.fundamentals.FundamentalsService
-import io.github.luchiancode.theta_drift_api.services.ohlcv.OhlcvService
 import org.springframework.stereotype.Service
 
 data class InstrumentReport(

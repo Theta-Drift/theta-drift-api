@@ -3,8 +3,9 @@ package io.github.luchiancode.theta_drift_api.api.rest
 import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
 import io.github.luchiancode.theta_drift_api.api.dtos.RatingDto
 import io.github.luchiancode.theta_drift_api.api.normalizeTicker
-import io.github.luchiancode.theta_drift_api.services.article.ArticleService
-import io.github.luchiancode.theta_drift_api.services.rating.RatingService
+import io.github.luchiancode.theta_drift_api.services.ArticleService
+import io.github.luchiancode.theta_drift_api.services.RatedArticleService
+import io.github.luchiancode.theta_drift_api.services.RatingService
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController
 class ArticleController(
     private val articleService: ArticleService,
     private val ratingService: RatingService,
+    private val ratedArticleService: RatedArticleService,
 ) {
     @GetMapping("/articles/search")
     fun searchArticles(
@@ -40,7 +42,7 @@ class ArticleController(
 
     @GetMapping("/articles/rated")
     fun getRatedArticles(@RequestParam(defaultValue = "50") @Min(1) @Max(200) limit: Int) =
-        ratingService.getRatedArticles(limit)
+        ratedArticleService.getRatedArticles(limit)
 
     @GetMapping("/articles/{articleId}/ratings")
     fun getRatedArticle(@PathVariable articleId: Long) = ratingService.getRatedArticle(articleId)

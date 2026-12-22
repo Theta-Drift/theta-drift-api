@@ -2,7 +2,7 @@ package io.github.luchiancode.theta_drift_api.clients.finanalysis
 
 import io.github.luchiancode.theta_drift_api.db.entities.Article
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument
-import io.github.luchiancode.theta_drift_api.services.report.InstrumentReport
+import io.github.luchiancode.theta_drift_api.services.InstrumentReport
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient

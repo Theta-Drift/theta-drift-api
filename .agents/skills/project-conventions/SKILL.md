@@ -22,7 +22,7 @@ Root package `io.github.luchiancode.theta_drift_api`:
 - `config/` — Spring `@Configuration(proxyBeanMethods = false)` classes.
 - `db/` — JPA `entities`, `repositories`, and entity mappers in `db/mappers` (`toEntity()` extensions).
 - `jobs/` — `@Scheduled` background work, gated by `@ConditionalOnProperty`.
-- `services/` — domain services grouped by feature, with service DTOs (`services/dtos`) and mappers (`services/mappers`).
+- `services/` — domain services directly under `services/` (plus `services/dataprep`), with service DTOs (`services/dtos`) and mappers (`services/dtos/mappers`).
 
 ## Persistence
 
@@ -51,6 +51,7 @@ Root package `io.github.luchiancode.theta_drift_api`:
 
 - Services are `@Service` classes with constructor injection (use `@param:` on constructor `@Value` / `@Qualifier`); controllers stay thin and delegate.
 - Each service owns and imports only its own repository — never inject another entity's repository into a service, job, or step; cross-domain reads and writes go through the owning service.
+- Reads that combine domains live in a composition service that injects the owning services and no repository (e.g. `RatedArticleService` joins `ArticleService` and `RatingService`); this also avoids circular service dependencies.
 - Outbound HTTP uses `RestClient` built from `RestClient.Builder` with `.baseUrl(...)` from config; `setBearerAuth(...)` when an API key is configured.
 - Connect/read timeouts are global (`spring.http.clients` in `application.yaml`).
 - Logging via `LoggerFactory.getLogger(javaClass)`.

@@ -1,4 +1,4 @@
-package io.github.luchiancode.theta_drift_api.services.ohlcv
+package io.github.luchiancode.theta_drift_api.services
 
 import io.github.luchiancode.theta_drift_api.db.entities.Ohlcv
 import org.springframework.stereotype.Service

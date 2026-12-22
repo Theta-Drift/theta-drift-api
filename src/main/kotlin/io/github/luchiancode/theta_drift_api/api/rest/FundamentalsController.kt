@@ -2,7 +2,7 @@ package io.github.luchiancode.theta_drift_api.api.rest
 
 import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
 import io.github.luchiancode.theta_drift_api.api.normalizeQuoteTickers
-import io.github.luchiancode.theta_drift_api.services.fundamentals.FundamentalsService
+import io.github.luchiancode.theta_drift_api.services.FundamentalsService
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size

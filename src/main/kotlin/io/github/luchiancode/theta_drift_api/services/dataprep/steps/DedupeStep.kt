@@ -2,7 +2,7 @@ package io.github.luchiancode.theta_drift_api.services.dataprep.steps
 
 import io.github.luchiancode.theta_drift_api.db.entities.AssetClass
 import io.github.luchiancode.theta_drift_api.db.entities.Instrument
-import io.github.luchiancode.theta_drift_api.services.instrument.InstrumentService
+import io.github.luchiancode.theta_drift_api.services.InstrumentService
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 

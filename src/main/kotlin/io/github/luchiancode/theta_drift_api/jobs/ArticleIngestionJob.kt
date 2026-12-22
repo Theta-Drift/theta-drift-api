@@ -3,9 +3,9 @@ package io.github.luchiancode.theta_drift_api.jobs
 import io.github.luchiancode.theta_drift_api.clients.decision.DecisionClient
 import io.github.luchiancode.theta_drift_api.clients.finanalysis.FinAnalysisAgentClient
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.*
-import io.github.luchiancode.theta_drift_api.services.article.ArticleService
-import io.github.luchiancode.theta_drift_api.services.instrument.InstrumentService
-import io.github.luchiancode.theta_drift_api.services.report.ReportService
+import io.github.luchiancode.theta_drift_api.services.ArticleService
+import io.github.luchiancode.theta_drift_api.services.InstrumentService
+import io.github.luchiancode.theta_drift_api.services.ReportService
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.scheduling.annotation.Scheduled
