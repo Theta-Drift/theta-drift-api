@@ -26,30 +26,13 @@ class FundamentalsService(
     private val ratioRepository: RatioRepository,
     //private val ohlcvRepository: OhlcvRepository,
 ) {
-    private val maxAge = Duration.ofMinutes(2)
-
-    fun buildReport(instruments: List<Instrument>): Map<String, InstrumentReport> {
-        val tickers = instruments
-            .map { normalizeTicker(it.ticker) }
-            .filter(String::isNotBlank)
-            .distinct()
-
-        if (tickers.isEmpty()) return emptyMap()
-
-        val quotes = getQuotes(tickers)
-
-        return tickers.associateWith { ticker ->
-            InstrumentReport(
-                ratio = getRatios(ticker),
-                quote = quotes[ticker],
-                //ohlcv = getOhlcv(ticker),
-            )
-        }
+    private companion object {
+        val  TTL = Duration.ofMinutes(2)
     }
 
     fun getQuotes(tickers: List<String>): Map<String, Quote> {
         val startedAt = Instant.now()
-        val cutoff = startedAt.minus(maxAge)
+        val cutoff = startedAt.minus(TTL)
         val quotes = mutableMapOf<String, Quote>()
 
         for (ticker in tickers) {
@@ -71,12 +54,31 @@ class FundamentalsService(
     fun getRatios(ticker: String): Ratio? {
         val startedAt = Instant.now()
         val latest = ratioRepository.findFirstByTickerOrderByFetchedAtDescIdDesc(ticker)
-        if (latest != null && latest.fetchedAt >= startedAt.minus(maxAge)) {
+        if (latest != null && latest.fetchedAt >= startedAt.minus(TTL)) {
             return latest
         }
 
         val fetched = finInfoClient.getRatios(ticker)?.toEntity(startedAt) ?: return null
         return ratioRepository.save(fetched)
+    }
+
+    fun buildReport(instruments: List<Instrument>): Map<String, InstrumentReport> {
+        val tickers = instruments
+            .map { normalizeTicker(it.ticker) }
+            .filter(String::isNotBlank)
+            .distinct()
+
+        if (tickers.isEmpty()) return emptyMap()
+
+        val quotes = getQuotes(tickers)
+
+        return tickers.associateWith { ticker ->
+            InstrumentReport(
+                ratio = getRatios(ticker),
+                quote = quotes[ticker],
+                //ohlcv = getOhlcv(ticker),
+            )
+        }
     }
 
     /*

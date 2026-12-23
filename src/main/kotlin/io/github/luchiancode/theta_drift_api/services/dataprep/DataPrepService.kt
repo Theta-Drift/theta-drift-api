@@ -26,13 +26,15 @@ class DataPrepService(
         return mapOf("message" to "Seeded $seeded instruments")
     }
 
-    fun processInstruments(step: ProcessStep): Map<String, Map<String, Int>> = buildMap {
-        fun runIfSelected(selected: ProcessStep, key: String, execute: () -> Map<String, Int>) {
-            if (step == selected || step == ProcessStep.ALL) put(key, execute())
-        }
+    fun processInstruments(step: ProcessStep): Map<String, Map<String, Int>> = when (step) {
+        ProcessStep.DEDUPE -> mapOf("dedupe" to dedupeStep.execute())
+        ProcessStep.ENHANCE -> mapOf("enhance" to enhanceStep.execute())
+        ProcessStep.EMBED -> mapOf("embed" to embedStep.execute())
 
-        runIfSelected(ProcessStep.DEDUPE, "dedupe", dedupeStep::execute)
-        runIfSelected(ProcessStep.ENHANCE, "enhance", enhanceStep::execute)
-        runIfSelected(ProcessStep.EMBED, "embed", embedStep::execute)
+        ProcessStep.ALL -> mapOf(
+            "dedupe" to dedupeStep.execute(),
+            "enhance" to enhanceStep.execute(),
+            "embed" to embedStep.execute(),
+        )
     }
 }
