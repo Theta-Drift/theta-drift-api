@@ -22,6 +22,9 @@ enum class AssetClass {
 @Entity
 @Table(name = "instruments", uniqueConstraints = [UniqueConstraint(columnNames = ["ticker"])])
 class Instrument(
+    @get:JsonIgnore
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
     val ticker: String,
     @Enumerated(EnumType.STRING) val assetClass: AssetClass,
     val name: String? = null,
@@ -33,6 +36,4 @@ class Instrument(
     @JdbcTypeCode(SqlTypes.VECTOR)
     @Array(length = 768)
     var embedding: FloatArray? = null,
-    @get:JsonIgnore
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )

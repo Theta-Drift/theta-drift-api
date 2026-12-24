@@ -12,6 +12,9 @@ import java.time.Instant
 @Entity
 @Table(name = "quotes")
 class Quote(
+    @get:JsonIgnore
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
     val ticker: String,
     val name: String?,
     val exchange: String?,
@@ -31,6 +34,4 @@ class Quote(
     val twoHundredDayAverage: BigDecimal?,
     val marketCap: BigDecimal?,
     val fetchedAt: Instant,
-    @get:JsonIgnore
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )

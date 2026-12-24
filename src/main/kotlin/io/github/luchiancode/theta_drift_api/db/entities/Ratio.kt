@@ -13,6 +13,9 @@ import java.time.Instant
 @Entity
 @Table(name = "ratios")
 class Ratio(
+    @get:JsonIgnore
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
     val ticker: String,
     val currentPrice: BigDecimal?,
     val marketCap: BigDecimal?,
@@ -27,11 +30,11 @@ class Ratio(
     val enterpriseToRevenue: BigDecimal?,
     val freeCashflow: BigDecimal?,
     val priceToBook: BigDecimal?,
-    @Column(name = "trailing_pe") val trailingPE: BigDecimal?,
-    @Column(name = "price_to_sales_trailing_12_months") val priceToSalesTrailing12Months: BigDecimal?,
+    @Column(name = "trailing_pe")
+    val trailingPE: BigDecimal?,
+    @Column(name = "price_to_sales_trailing_12_months")
+    val priceToSalesTrailing12Months: BigDecimal?,
     val returnOnAssets: BigDecimal?,
     val returnOnEquity: BigDecimal?,
     val fetchedAt: Instant,
-    @get:JsonIgnore
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )

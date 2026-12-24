@@ -14,6 +14,9 @@ import jakarta.persistence.UniqueConstraint
 @Entity
 @Table(name = "ratings", uniqueConstraints = [UniqueConstraint(columnNames = ["article_id", "instrument_id"])])
 class Rating(
+    @get:JsonIgnore
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "article_id", nullable = false)
     val article: Article,
@@ -23,6 +26,4 @@ class Rating(
     val score: Int,
     val confidence: Int,
     val explanation: String,
-    @get:JsonIgnore
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )

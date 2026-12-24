@@ -54,7 +54,15 @@ class RatingArticleService(
         conflicts.forEach { logger.error("Article {} already has a rating for {}", articleId, it.ticker) }
 
         ratingService.saveAll(
-            new.map { Rating(article, instruments.getValue(it.ticker), it.score, it.confidence, it.explanation) },
+            new.map {
+                Rating(
+                    article = article,
+                    instrument = instruments.getValue(it.ticker),
+                    score = it.score,
+                    confidence = it.confidence,
+                    explanation = it.explanation,
+                )
+            },
         )
         article.status = PROCESSED
     }

@@ -26,6 +26,9 @@ enum class ArticleProcessingStatus {
 @Entity
 @Table(name = "articles", uniqueConstraints = [UniqueConstraint(columnNames = ["external_id"])])
 class Article(
+    @get:JsonIgnore
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
     @Column(name = "external_id", nullable = false)
     val externalId: String,
     val title: String,
@@ -42,6 +45,4 @@ class Article(
     @Array(length = 768)
     @Column(nullable = false)
     val embedding: FloatArray,
-    @get:JsonIgnore
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )

@@ -17,6 +17,9 @@ import java.time.Instant
     uniqueConstraints = [UniqueConstraint(columnNames = ["ticker", "candle_timestamp"])],
 )
 class Ohlcv(
+    @get:JsonIgnore
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
     val ticker: String,
     @Column(name = "candle_timestamp") val timestamp: Instant,
     @Column(name = "open_price") val open: BigDecimal,
@@ -24,6 +27,4 @@ class Ohlcv(
     @Column(name = "low_price") val low: BigDecimal,
     @Column(name = "close_price") val close: BigDecimal,
     val volume: BigDecimal?,
-    @get:JsonIgnore
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,
 )
