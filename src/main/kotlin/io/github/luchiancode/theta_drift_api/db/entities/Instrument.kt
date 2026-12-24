@@ -17,6 +17,7 @@ enum class AssetClass {
     EQUITY,
     ETF,
     MUTUALFUND,
+    COMMODITY,
 }
 
 @Entity
