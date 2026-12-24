@@ -1,13 +1,11 @@
 package io.github.luchiancode.theta_drift_api.clients
 
 import io.github.luchiancode.theta_drift_api.clients.dtos.InstrumentPageDto
+import io.github.luchiancode.theta_drift_api.clients.dtos.OhlcvDto
 import io.github.luchiancode.theta_drift_api.clients.dtos.QuoteDto
 import io.github.luchiancode.theta_drift_api.clients.dtos.RatiosDto
 import io.github.luchiancode.theta_drift_api.db.entities.AssetClass
-import java.net.http.HttpClient
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
-import org.springframework.boot.http.client.HttpClientSettings
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
@@ -15,18 +13,9 @@ import org.springframework.web.client.body
 @Component
 class FinInfoClient(
     builder: RestClient.Builder,
-    settings: HttpClientSettings,
     @param:Value("\${FIN_INFO_BASE_URL:}") baseUrl: String,
 ) {
-    private val restClient: RestClient = builder.baseUrl(baseUrl.trimEnd('/'))
-        .requestFactory(
-
-            //TO DO: data sourc eshould support http 2
-            ClientHttpRequestFactoryBuilder.jdk()
-                .withHttpClientCustomizer { it.version(HttpClient.Version.HTTP_1_1) }
-                .build(settings)
-        )
-        .build()
+    private val restClient: RestClient = builder.baseUrl(baseUrl).build()
 
     fun getQuotes(tickers: List<String>): Map<String, QuoteDto> =
         restClient.post()
@@ -41,6 +30,18 @@ class FinInfoClient(
             .uri("/ratios/{ticker}", ticker)
             .retrieve()
             .body<RatiosDto>()
+
+    fun getOhlcv(ticker: String, period: String, interval: String): List<OhlcvDto> =
+        restClient.get()
+            .uri {
+                it.path("/ohlcv/{ticker}")
+                    .queryParam("period", period)
+                    .queryParam("interval", interval)
+                    .build(ticker)
+            }
+            .retrieve()
+            .body<List<OhlcvDto>>()
+            .orEmpty()
 
     fun getInstruments(assetClass: AssetClass, offset: Int, limit: Int): InstrumentPageDto? =
         restClient.get()
