@@ -16,22 +16,23 @@ class SeedStep(
     }
 
     fun execute(assetClass: AssetClass, limit: Int): Int {
-        var seeded = 0
+        var checked = 0
+        var added = 0
         var offset: Int? = 0
 
-        while (offset != null && seeded < limit) {
+        while (offset != null && checked < limit) {
             val page = finInfoClient.getInstruments(
                 assetClass,
                 offset,
-                (limit - seeded).coerceAtMost(PAGE_SIZE),
+                (limit - checked).coerceAtMost(PAGE_SIZE),
             ) ?: break
             if (page.items.isEmpty()) break
 
-            instrumentService.upsertAll(page.items.distinctBy { it.symbol }.map { it.toEntity(assetClass) })
-            seeded += page.items.size
+            added += instrumentService.insertNew(page.items.distinctBy { it.symbol }.map { it.toEntity(assetClass) })
+            checked += page.items.size
             offset = page.nextOffset
         }
 
-        return seeded
+        return added
     }
 }

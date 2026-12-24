@@ -58,21 +58,22 @@ class DedupeStep(
     fun execute(): Map<String, Int> {
         val equities = instrumentService.findByAssetClass(AssetClass.EQUITY)
 
-        val losers = equities
+        val duplicates = equities
             .filter { !it.name.isNullOrBlank() }
             .groupBy { it.name!!.trim().lowercase() }
             .values
             .filter { it.size > 1 }
             .flatMap { it.sortedWith(MAIN_LISTING_COMPARATOR).drop(1) }
 
-        if (losers.isNotEmpty()) {
-            instrumentService.deleteAllInBatch(losers)
+        duplicates.forEach {
+            it.description = EnhanceStep.DUPLICATE_DESCRIPTION
+            it.embedding = null
         }
 
         return mapOf(
             "before" to equities.size,
-            "removed" to losers.size,
-            "remaining" to (equities.size - losers.size),
+            "duplicates" to duplicates.size,
+            "remaining" to (equities.size - duplicates.size),
         )
     }
 }

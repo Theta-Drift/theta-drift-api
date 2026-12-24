@@ -13,7 +13,9 @@ class EmbedStep(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     fun execute(): Map<String, Int> {
-        val pending = instrumentService.findDescribedWithoutEmbedding(EnhanceStep.UNKNOWN_DESCRIPTION)
+        val pending = instrumentService.findDescribedWithoutEmbedding(
+            listOf(EnhanceStep.UNKNOWN_DESCRIPTION, EnhanceStep.DUPLICATE_DESCRIPTION),
+        )
 
         var embedded = 0
         var failed = 0

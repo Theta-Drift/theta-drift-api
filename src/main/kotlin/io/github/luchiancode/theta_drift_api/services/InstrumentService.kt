@@ -20,9 +20,9 @@ class InstrumentService(
     fun findWithoutDescription(): List<Instrument> =
         instrumentRepository.findByDescriptionIsNullOrderByTickerAsc()
 
-    fun findDescribedWithoutEmbedding(excludedDescription: String): List<Instrument> =
+    fun findDescribedWithoutEmbedding(excludedDescriptions: List<String>): List<Instrument> =
         instrumentRepository.findByEmbeddingIsNullAndDescriptionIsNotNullOrderByTickerAsc()
-            .filter { it.description != excludedDescription }
+            .filter { it.description !in excludedDescriptions }
 
     fun hasEmbeddings(): Boolean =
         instrumentRepository.existsByEmbeddingIsNotNull()
@@ -30,12 +30,9 @@ class InstrumentService(
     fun findClosestTo(embedding: FloatArray): List<Instrument> =
         instrumentRepository.findClosestByEmbedding(embedding, PageRequest.of(0, 150))
 
-    fun upsertAll(instruments: List<Instrument>) =
-        instrumentRepository.upsertAll(instruments)
+    fun insertNew(instruments: List<Instrument>): Int =
+        instrumentRepository.insertNew(instruments)
 
     fun save(instrument: Instrument): Instrument =
         instrumentRepository.save(instrument)
-
-    fun deleteAllInBatch(instruments: List<Instrument>) =
-        instrumentRepository.deleteAllInBatch(instruments)
 }

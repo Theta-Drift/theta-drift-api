@@ -33,22 +33,10 @@ interface InstrumentRepository : JpaRepository<Instrument, Long> {
     ): List<Instrument>
 
     @Transactional
-    fun upsertAll(instruments: List<Instrument>) {
-        val existing = findByTickerIn(instruments.map { it.ticker }).associate { it.ticker to it.id }
+    fun insertNew(instruments: List<Instrument>): Int {
+        val current = findByTickerIn(instruments.map { it.ticker }).map { it.ticker }
+        val new = instruments.filter { it.ticker !in current }
 
-        saveAll(
-            instruments.map {
-                Instrument(
-                    id = existing[it.ticker],
-                    ticker = it.ticker,
-                    assetClass = it.assetClass,
-                    name = it.name,
-                    aliases = it.aliases,
-                    exchange = it.exchange,
-                    currency = it.currency,
-                    description = it.description,
-                )
-            },
-        )
+        return saveAll(new).size
     }
 }
