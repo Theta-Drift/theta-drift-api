@@ -8,6 +8,7 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 import java.time.Instant
@@ -45,4 +46,7 @@ class Article(
     @Array(length = 768)
     @Column(nullable = false)
     val embedding: FloatArray,
+    @get:JsonIgnore
+    @OneToMany(mappedBy = "article")
+    val ratings: List<Rating> = emptyList(),
 )

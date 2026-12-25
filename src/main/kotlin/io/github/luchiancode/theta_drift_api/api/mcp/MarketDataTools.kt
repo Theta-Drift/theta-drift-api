@@ -1,7 +1,7 @@
 package io.github.luchiancode.theta_drift_api.api.mcp
 
 import io.github.luchiancode.theta_drift_api.api.TICKER_PATTERN
-import io.github.luchiancode.theta_drift_api.api.normalizeQuoteTickers
+import io.github.luchiancode.theta_drift_api.api.normalizeTickers
 import io.github.luchiancode.theta_drift_api.api.normalizeTicker
 import io.github.luchiancode.theta_drift_api.services.ArticleService
 import io.github.luchiancode.theta_drift_api.services.FundamentalsService
@@ -32,7 +32,7 @@ class MarketDataTools(
     @McpTool(name = "get_quotes", description = "Get latest quotes for 1 to 20 tickers.")
     fun quotes(
         @McpToolParam(description = "Tickers") @Size(min = 1, max = 20) tickers: List<@NotNull @Pattern(regexp = TICKER_PATTERN) String>,
-    ): String = text(fundamentalsService.getQuotes(normalizeQuoteTickers(tickers)))
+    ): String = text(fundamentalsService.getQuotes(normalizeTickers(tickers)))
 
     @McpTool(name = "get_ratios", description = "Get financial ratios for a ticker.")
     fun ratios(

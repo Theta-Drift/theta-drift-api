@@ -10,7 +10,9 @@ import org.springframework.transaction.annotation.Transactional
 class DedupeStep(
     private val instrumentService: InstrumentService,
 ) {
-    private companion object {
+    companion object {
+        const val DUPLICATE_DESCRIPTION = "DUPLICATE"
+
         val PREFERRED_ALIAS_PATTERN = Regex("""\(\d*P[A-Z]*\)|\bPRF\b|\bBEE\b""", RegexOption.IGNORE_CASE)
         val PREFERRED_LONDON_TICKER = Regex("""-[A-Z]\.L$""")
 
@@ -66,7 +68,7 @@ class DedupeStep(
             .flatMap { it.sortedWith(MAIN_LISTING_COMPARATOR).drop(1) }
 
         duplicates.forEach {
-            it.description = EnhanceStep.DUPLICATE_DESCRIPTION
+            it.description = DUPLICATE_DESCRIPTION
             it.embedding = null
         }
 

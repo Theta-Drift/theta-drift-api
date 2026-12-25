@@ -15,7 +15,6 @@ class EnhanceStep(
 
     companion object {
         const val UNKNOWN_DESCRIPTION = "UNKNOWN"
-        const val DUPLICATE_DESCRIPTION = "DUPLICATE"
     }
 
     fun execute(): Map<String, Int> {

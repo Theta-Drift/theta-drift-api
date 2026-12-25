@@ -31,6 +31,15 @@ class RatingArticleService(
 
     // UI
     @Transactional(readOnly = true)
+    fun getRatedArticlesByTickers(tickers: List<String>, limit: Int): List<RatedArticleDto> {
+        val articles = articleService.findRatedByTickers(tickers, limit)
+        val ratings = ratingService.findByArticleIds(articles.mapNotNull { it.id })
+
+        return articles.toRatedArticles(ratings)
+    }
+
+    // UI
+    @Transactional(readOnly = true)
     fun getRatedArticle(articleId: Long): RatedArticleDto {
         val article = articleService.findById(articleId)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Article $articleId not found")

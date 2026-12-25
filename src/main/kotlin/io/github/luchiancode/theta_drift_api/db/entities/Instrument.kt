@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 import org.hibernate.annotations.Array
@@ -37,4 +38,7 @@ class Instrument(
     @JdbcTypeCode(SqlTypes.VECTOR)
     @Array(length = 768)
     var embedding: FloatArray? = null,
+    @get:JsonIgnore
+    @OneToMany(mappedBy = "instrument")
+    val ratings: List<Rating> = emptyList(),
 )

@@ -14,7 +14,7 @@ class EmbedStep(
 
     fun execute(): Map<String, Int> {
         val pending = instrumentService.findDescribedWithoutEmbedding(
-            listOf(EnhanceStep.UNKNOWN_DESCRIPTION, EnhanceStep.DUPLICATE_DESCRIPTION),
+            listOf(EnhanceStep.UNKNOWN_DESCRIPTION, DedupeStep.DUPLICATE_DESCRIPTION),
         )
 
         var embedded = 0

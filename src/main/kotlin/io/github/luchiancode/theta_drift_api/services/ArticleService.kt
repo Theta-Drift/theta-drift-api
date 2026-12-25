@@ -49,6 +49,9 @@ class ArticleService(
     fun findByStatus(status: ArticleProcessingStatus, limit: Int): List<Article> =
         articleRepository.findByStatusOrderByPublishedAtDesc(status, PageRequest.of(0, limit))
 
+    fun findRatedByTickers(tickers: Collection<String>, limit: Int): List<Article> =
+        articleRepository.findDistinctByRatingsInstrumentTickerInOrderByPublishedAtDesc(tickers, PageRequest.of(0, limit))
+
     fun searchArticles(query: String, days: Int, limit: Int): List<Article> {
         val since = Instant.now().minus(days.toLong(), ChronoUnit.DAYS)
         val queryVector = embeddingClient.embed(query.trim())

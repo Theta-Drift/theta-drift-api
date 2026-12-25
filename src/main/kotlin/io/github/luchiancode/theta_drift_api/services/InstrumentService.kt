@@ -17,6 +17,9 @@ class InstrumentService(
     fun findByAssetClass(assetClass: AssetClass): List<Instrument> =
         instrumentRepository.findByAssetClass(assetClass)
 
+    fun findAll(): List<Instrument> =
+        instrumentRepository.findAll()
+
     fun findWithoutDescription(): List<Instrument> =
         instrumentRepository.findByDescriptionIsNullOrderByTickerAsc()
 

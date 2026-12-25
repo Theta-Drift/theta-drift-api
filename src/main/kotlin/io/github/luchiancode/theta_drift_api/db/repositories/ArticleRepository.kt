@@ -17,6 +17,11 @@ interface ArticleRepository : JpaRepository<Article, Long> {
 
     fun findByExternalIdIn(externalIds: Collection<String>): List<Article>
 
+    fun findDistinctByRatingsInstrumentTickerInOrderByPublishedAtDesc(
+        tickers: Collection<String>,
+        pageable: Pageable,
+    ): List<Article>
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     fun findForUpdateById(id: Long): Article?
 
