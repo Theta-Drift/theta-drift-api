@@ -22,17 +22,10 @@ class RatingArticleService(
 
     // UI
     @Transactional(readOnly = true)
-    fun getRatedArticles(limit: Int): List<RatedArticleDto> {
-        val articles = articleService.findByStatus(PROCESSED, limit)
-        val ratings = ratingService.findByArticleIds(articles.mapNotNull { it.id })
-
-        return articles.toRatedArticles(ratings)
-    }
-
-    // UI
-    @Transactional(readOnly = true)
-    fun getRatedArticlesByTickers(tickers: List<String>, limit: Int): List<RatedArticleDto> {
-        val articles = articleService.findRatedByTickers(tickers, limit)
+    fun getRatedArticles(tickers: List<String>, limit: Int): List<RatedArticleDto> {
+        val articles =
+            if (tickers.isEmpty()) articleService.findByStatus(PROCESSED, limit)
+            else articleService.findRatedByTickers(tickers, limit)
         val ratings = ratingService.findByArticleIds(articles.mapNotNull { it.id })
 
         return articles.toRatedArticles(ratings)

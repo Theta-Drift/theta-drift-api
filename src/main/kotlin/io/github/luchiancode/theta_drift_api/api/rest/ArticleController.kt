@@ -24,16 +24,11 @@ class ArticleController(
     private val ratingArticleService: RatingArticleService,
 ) {
     // UI
-    @GetMapping("/tickers/{tickers}/articles")
-    fun tickerArticles(
-        @PathVariable @NotEmpty tickers: List<@NotNull @Pattern(regexp = TICKER_PATTERN) String>,
-        @RequestParam(defaultValue = "50") @Min(1) @Max(200) limit: Int,
-    ) = ratingArticleService.getRatedArticlesByTickers(normalizeTickers(tickers), limit)
-
-    // UI
     @GetMapping("/articles/rated")
-    fun getRatedArticles(@RequestParam(defaultValue = "50") @Min(1) @Max(200) limit: Int) =
-        ratingArticleService.getRatedArticles(limit)
+    fun getRatedArticles(
+        @RequestParam(defaultValue = "") tickers: List<@NotNull @Pattern(regexp = TICKER_PATTERN) String>,
+        @RequestParam(defaultValue = "50") @Min(1) @Max(200) limit: Int,
+    ) = ratingArticleService.getRatedArticles(normalizeTickers(tickers), limit)
 
     // UI
     @GetMapping("/articles/{articleId}/ratings")
