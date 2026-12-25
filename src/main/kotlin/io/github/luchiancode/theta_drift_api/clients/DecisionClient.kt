@@ -27,7 +27,7 @@ class DecisionClient(
     ): List<Instrument> {
         val state = "$title\n\n$body"
 
-        return instruments.chunked(25).flatMap { batch ->
+        return instruments.shuffled().chunked(50).flatMap { batch ->
             val criteria = batch.associate { it.ticker to it.name } +
                     ("none" to "None of these assets are relevant")
 

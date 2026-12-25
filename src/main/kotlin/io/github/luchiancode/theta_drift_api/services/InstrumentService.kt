@@ -31,7 +31,7 @@ class InstrumentService(
         instrumentRepository.existsByEmbeddingIsNotNull()
 
     fun findClosestTo(embedding: FloatArray): List<Instrument> =
-        instrumentRepository.findClosestByEmbedding(embedding, PageRequest.of(0, 300))
+        instrumentRepository.findClosestByEmbedding(embedding, PageRequest.of(0, 600))
 
     fun insertNew(instruments: List<Instrument>): Int =
         instrumentRepository.insertNew(instruments)
