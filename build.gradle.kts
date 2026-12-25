@@ -30,7 +30,7 @@ repositories {
 extra["springAiVersion"] = "2.1.0"
 
 dependencies {
-	implementation("io.github.luchiancode:news-aggregator:0.1.0")
+	implementation("io.github.luchiancode:news-aggregator:0.1.1")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.hibernate.orm:hibernate-vector")
 	implementation("org.springframework.boot:spring-boot-starter-web")
