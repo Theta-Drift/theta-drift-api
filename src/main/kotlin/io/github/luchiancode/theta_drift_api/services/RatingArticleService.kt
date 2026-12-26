@@ -1,6 +1,8 @@
 package io.github.luchiancode.theta_drift_api.services
 
 import io.github.luchiancode.theta_drift_api.api.dtos.RatingDto
+import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.FAILED
+import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.NO_OP
 import io.github.luchiancode.theta_drift_api.db.entities.ArticleProcessingStatus.PROCESSED
 import io.github.luchiancode.theta_drift_api.db.entities.Rating
 import io.github.luchiancode.theta_drift_api.services.dtos.RatedArticleDto
@@ -40,9 +42,16 @@ class RatingArticleService(
     }
 
     @Transactional
-    fun saveRatings(articleId: Long, ratings: List<RatingDto>) {
+    fun saveRatings(articleId: Long, ratings: List<RatingDto>, failed: Boolean) {
         val article = articleService.findForUpdateById(articleId)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Article $articleId not found")
+
+        article.status = when {
+            failed -> FAILED
+            ratings.isEmpty() -> NO_OP
+            else -> PROCESSED
+        }
+        if (ratings.isEmpty()) return
 
         val identifiedTickers = ratings.associateBy { it.ticker }
 
@@ -66,6 +75,5 @@ class RatingArticleService(
                 )
             },
         )
-        article.status = PROCESSED
     }
 }
