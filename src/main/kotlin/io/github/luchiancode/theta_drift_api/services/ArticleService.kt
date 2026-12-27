@@ -23,11 +23,9 @@ class ArticleService(
 
     fun getLatestArticles(): List<Article> {
         val articles = articleAggregator.getLatestArticles()
-        val existing = articleRepository.findByExternalIdIn(articles.map { it.id }).associateBy { it.externalId }
+        val current = articleRepository.findByExternalIdIn(articles.map { it.id }).associateBy { it.externalId }
 
-        return articles.mapNotNull { sourceArticle ->
-            if (sourceArticle.id in existing) return@mapNotNull null
-
+        return articles.filter { it.id !in current }.mapNotNull { sourceArticle ->
             try {
                 val embedding = embeddingClient.embed(listOf(sourceArticle.title, sourceArticle.body.orEmpty()).joinToString("\n\n"))
 
