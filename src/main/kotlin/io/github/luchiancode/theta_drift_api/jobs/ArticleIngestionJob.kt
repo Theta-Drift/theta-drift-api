@@ -29,7 +29,6 @@ class ArticleIngestionJob(
         logger.info("Polling")
 
         articleService.getLatestArticles()
-            .filter { it.status == PENDING }
             .forEach { article ->
                 article.status = try {
                     val candidates = instrumentService.findClosestTo(article.embedding)

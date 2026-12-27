@@ -26,7 +26,9 @@ class ArticleService(
         val existing = articleRepository.findByExternalIdIn(articles.map { it.id }).associateBy { it.externalId }
 
         return articles.mapNotNull { sourceArticle ->
-            existing[sourceArticle.id] ?: try {
+            if (sourceArticle.id in existing) return@mapNotNull null
+
+            try {
                 val embedding = embeddingClient.embed(listOf(sourceArticle.title, sourceArticle.body.orEmpty()).joinToString("\n\n"))
 
                 articleRepository.save(sourceArticle.toEntity(embedding))
