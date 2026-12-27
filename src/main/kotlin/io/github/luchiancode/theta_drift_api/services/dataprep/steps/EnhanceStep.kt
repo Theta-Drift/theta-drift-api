@@ -27,10 +27,9 @@ class EnhanceStep(
         for (instrument in pending) {
             try {
                 val description = llmClient.complete(buildDescribePrompt(instrument))
+                    .trim()
                     .lineSequence()
-                    .map { it.trim() }
-                    .firstOrNull { it.isNotEmpty() }
-                    ?: throw IllegalStateException("Blank description returned for ${instrument.ticker}")
+                    .first()
 
                 instrument.description = description
                 instrumentService.save(instrument)
@@ -40,9 +39,9 @@ class EnhanceStep(
                 } else {
                     described++
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 failed++
-                logger.warn("Failed generating description for {}: {}", instrument.ticker, e.message)
+                logger.warn("Failed generating description for {}", instrument.ticker)
             }
         }
 
