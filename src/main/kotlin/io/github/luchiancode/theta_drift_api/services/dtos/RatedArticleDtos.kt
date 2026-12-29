@@ -5,7 +5,6 @@ import java.time.Instant
 data class RatedArticleDto(
     val id: Long,
     val title: String,
-    val body: String,
     val publisher: String?,
     val originalUrl: String?,
     val thumbnail: String?,

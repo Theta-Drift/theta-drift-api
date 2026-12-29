@@ -30,10 +30,12 @@ repositories {
 extra["springAiVersion"] = "2.1.0"
 
 dependencies {
-	implementation("io.github.luchiancode:news-aggregator:0.1.1")
+	implementation("io.github.luchiancode:news-aggregator:0.1.3")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-data-redis")
 	implementation("org.hibernate.orm:hibernate-vector")
 	implementation("org.springframework.boot:spring-boot-starter-web")
+	implementation("org.springframework.boot:spring-boot-starter-websocket")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("io.micrometer:micrometer-registry-prometheus")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")

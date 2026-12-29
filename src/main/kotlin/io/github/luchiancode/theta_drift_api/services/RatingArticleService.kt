@@ -8,7 +8,9 @@ import io.github.luchiancode.theta_drift_api.db.entities.Rating
 import io.github.luchiancode.theta_drift_api.services.dtos.RatedArticleDto
 import io.github.luchiancode.theta_drift_api.services.dtos.mappers.toRatedArticleDto
 import io.github.luchiancode.theta_drift_api.services.dtos.mappers.toRatedArticles
+import io.github.luchiancode.theta_drift_api.services.events.ArticleRatedEvent
 import org.slf4j.LoggerFactory
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -19,6 +21,7 @@ class RatingArticleService(
     private val articleService: ArticleService,
     private val instrumentService: InstrumentService,
     private val ratingService: RatingService,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -64,7 +67,7 @@ class RatingArticleService(
 
         conflicts.forEach { logger.error("Article {} already has a rating for {}", articleId, it.ticker) }
 
-        ratingService.saveAll(
+        val saved = ratingService.saveAll(
             new.map {
                 Rating(
                     article = article,
@@ -75,5 +78,7 @@ class RatingArticleService(
                 )
             },
         )
+
+        eventPublisher.publishEvent(ArticleRatedEvent(article.toRatedArticleDto(saved)))
     }
 }

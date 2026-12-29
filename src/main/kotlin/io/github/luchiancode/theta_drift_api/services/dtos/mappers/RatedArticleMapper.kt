@@ -9,7 +9,6 @@ import io.github.luchiancode.theta_drift_api.services.dtos.RatedAssetDto
 fun Article.toRatedArticleDto(ratings: List<Rating>) = RatedArticleDto(
     id = id!!,
     title = title,
-    body = body,
     publisher = publisher,
     originalUrl = originalUrl,
     thumbnail = thumbnail,
