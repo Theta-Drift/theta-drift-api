@@ -18,7 +18,7 @@ class EmbeddingClient(
 
     fun embed(text: String): FloatArray {
         val response = restClient.post()
-            .uri("/embeddings")
+            .uri("/v1/embeddings")
             .body(mapOf("model" to model, "input" to text))
             .retrieve()
             .body(EmbeddingResponseDto::class.java)
