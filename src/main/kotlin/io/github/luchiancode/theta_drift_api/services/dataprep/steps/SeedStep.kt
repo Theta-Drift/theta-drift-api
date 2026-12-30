@@ -15,7 +15,7 @@ class SeedStep(
         const val PAGE_SIZE = 250
     }
 
-    fun execute(assetClass: AssetClass, limit: Int): Int {
+    fun execute(assetClass: AssetClass, limit: Int, country: String): Int {
         var checked = 0
         var added = 0
         var offset: Int? = 0
@@ -23,6 +23,7 @@ class SeedStep(
         while (offset != null && checked < limit) {
             val page = finInfoClient.getInstruments(
                 assetClass,
+                country,
                 offset,
                 (limit - checked).coerceAtMost(PAGE_SIZE),
             ) ?: break

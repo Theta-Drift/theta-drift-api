@@ -17,7 +17,8 @@ class DataPrepController(private val dataPrepService: DataPrepService) {
     fun seedInstruments(
         @RequestParam assetClass: AssetClass,
         @RequestParam @Min(1) limit: Int,
-    ) = dataPrepService.seedInstruments(assetClass, limit)
+        @RequestParam(defaultValue = "us") @Pattern(regexp = "[a-zA-Z]{2}") country: String,
+    ) = dataPrepService.seedInstruments(assetClass, limit, country.lowercase())
 
     @GetMapping("/data-prep/process")
     fun processInstruments(

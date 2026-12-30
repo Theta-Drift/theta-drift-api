@@ -43,11 +43,12 @@ class FinInfoClient(
             .body<List<OhlcvDto>>()
             .orEmpty()
 
-    fun getInstruments(assetClass: AssetClass, offset: Int, limit: Int): InstrumentPageDto? =
+    fun getInstruments(assetClass: AssetClass, country: String, offset: Int, limit: Int): InstrumentPageDto? =
         restClient.get()
             .uri {
                 it.path("/instruments")
                     .queryParam("assetClass", assetClass.name)
+                    .queryParam("country", country)
                     .queryParam("offset", offset)
                     .queryParam("limit", limit)
                     .build()

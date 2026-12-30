@@ -7,4 +7,5 @@ data class InstrumentDto(
     val aliases: List<String> = emptyList(),
     val exchange: String? = null,
     val currency: String? = null,
+    val reportCurrency: String? = null,
 )

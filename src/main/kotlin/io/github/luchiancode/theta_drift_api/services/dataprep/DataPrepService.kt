@@ -8,10 +8,7 @@ import io.github.luchiancode.theta_drift_api.services.dataprep.steps.SeedStep
 import org.springframework.stereotype.Service
 
 enum class ProcessStep {
-    DEDUPE,
-    ENHANCE,
-    EMBED,
-    ALL,
+    DEDUPE, ENHANCE, EMBED, ALL,
 }
 
 @Service
@@ -21,8 +18,8 @@ class DataPrepService(
     private val enhanceStep: EnhanceStep,
     private val embedStep: EmbedStep,
 ) {
-    fun seedInstruments(assetClass: AssetClass, limit: Int): Map<String, String> {
-        val seeded = seedStep.execute(assetClass, limit)
+    fun seedInstruments(assetClass: AssetClass, limit: Int, country: String): Map<String, String> {
+        val seeded = seedStep.execute(assetClass, limit, country)
         return mapOf("message" to "Seeded $seeded instruments")
     }
 

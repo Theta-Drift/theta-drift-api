@@ -33,6 +33,7 @@ class Instrument(
     @JdbcTypeCode(SqlTypes.ARRAY) val aliases: List<String> = emptyList(),
     val exchange: String? = null,
     val currency: String? = null,
+    val reportCurrency: String? = null,
     var description: String? = null,
     @get:JsonIgnore
     @JdbcTypeCode(SqlTypes.VECTOR)

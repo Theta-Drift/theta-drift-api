@@ -11,5 +11,6 @@ fun InstrumentDto.toEntity(assetClass: AssetClass, id: Long? = null) = Instrumen
     aliases = aliases,
     exchange = exchange,
     currency = currency,
+    reportCurrency = reportCurrency,
     id = id,
 )
