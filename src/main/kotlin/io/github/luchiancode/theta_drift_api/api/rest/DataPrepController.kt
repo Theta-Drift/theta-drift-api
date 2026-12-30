@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class DataPrepController(private val dataPrepService: DataPrepService) {
 
+    // 'ae', 'ar', 'at', 'au', 'be', 'br', 'ca', 'ch', 'cl', 'cn', 'co', 'cz', 'de', 'dk', 'ee', 'eg', 'es', 'fi', 'fr',
+    // 'gb', 'gr', 'hk', 'hu', 'id', 'ie', 'il', 'in', 'is', 'it', 'jp', 'kr', 'kw', 'lk', 'lt', 'lv', 'mx', 'my', 'nl',
+    // 'no', 'nz', 'pe', 'ph', 'pk', 'pl', 'pt', 'qa', 'ro', 'ru', 'sa', 'se', 'sg', 'sr', 'th', 'tr', 'tw', 'us', 've',
+    // 'vn' or 'za'
     @GetMapping("/data-prep/seed")
     fun seedInstruments(
         @RequestParam assetClass: AssetClass,
